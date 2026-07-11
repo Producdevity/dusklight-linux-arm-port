@@ -627,6 +627,21 @@ if (DUSK_SELECTED_OPT)
     target_compile_options(freeverb PRIVATE ${_opt_flags})
 endif ()
 
+# The handhelds are in-order Cortex-A53/A35 cores; never -mcpu=native on the build host.
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+    set(_dusk_mali_opt_flags -O3 -mcpu=cortex-a53)
+    set(_dusk_mali_opt_targets
+        dusklight xxhash freeverb
+        aurora_core aurora_gx aurora_gd aurora_si aurora_vi aurora_pad
+        aurora_mtx aurora_os aurora_dvd aurora_card aurora_main aurora_ms
+        ${JSYSTEM_LIBRARIES})
+    foreach (_t IN LISTS _dusk_mali_opt_targets)
+        if (TARGET ${_t})
+            target_compile_options(${_t} PRIVATE ${_dusk_mali_opt_flags})
+        endif ()
+    endforeach ()
+endif ()
+
 # Packaging logic
 function(get_target_output_name target result_var)
     get_target_property(output_name ${target} OUTPUT_NAME)
