@@ -32,7 +32,7 @@ u16 scaled_map_axis(u16 value, f32 scale) {
 }
 
 aurora::Vec2<u16> map_render_size_for(u16 width, u16 height) {
-    if (width == 0 || height == 0) {
+    if (width == 0 || height == 0 || AuroraConsoleEfb()) {
         return {width, height};
     }
 
@@ -282,7 +282,7 @@ void dDrawPath_c::rendering(dDrawPath_c::line_class const* p_line) {
 
         #if TARGET_PC
         f32 height = JUTVideo::getManager()->getRenderHeight() / 448.0f;
-        if (height > 1.0f) {
+        if (height > 1.0f && !AuroraConsoleEfb()) {
             width /= 2;
         }
         #endif
@@ -473,14 +473,19 @@ void dRenderingFDAmap_c::drawBack() const {
 
 void dRenderingFDAmap_c::preRenderingMap() {
 #ifdef TARGET_PC
-    const auto [rw, rh] = map_render_size_for(mTexWidth, mTexHeight);
-    GXCreateFrameBuffer(rw, rh);
-    // Set logical viewport dimensions
-    GXSetViewport(0.0f, 0.0f, mTexWidth, mTexHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, mTexWidth, mTexHeight);
-    // Set render viewport dimensions
-    GXSetViewportRender(0.0f, 0.0f, rw, rh, 0.0f, 1.0f);
-    GXSetScissorRender(0, 0, rw, rh);
+    if (AuroraConsoleEfb()) {
+        GXSetViewport(0.0f, 0.0f, mTexWidth, mTexHeight, 0.0f, 1.0f);
+        GXSetScissor(0, 0, mTexWidth, mTexHeight);
+    } else {
+        const auto [rw, rh] = map_render_size_for(mTexWidth, mTexHeight);
+        GXCreateFrameBuffer(rw, rh);
+        // Set logical viewport dimensions
+        GXSetViewport(0.0f, 0.0f, mTexWidth, mTexHeight, 0.0f, 1.0f);
+        GXSetScissor(0, 0, mTexWidth, mTexHeight);
+        // Set render viewport dimensions
+        GXSetViewportRender(0.0f, 0.0f, rw, rh, 0.0f, 1.0f);
+        GXSetScissorRender(0, 0, rw, rh);
+    }
 #else
     GXSetViewport(0.0f, 0.0f, mTexWidth, mTexHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, mTexWidth, mTexHeight);
@@ -522,7 +527,9 @@ void dRenderingFDAmap_c::postRenderingMap() {
     GXSetTexCopySrc(0, 0, rw, rh);
     GXSetTexCopyDst(rw, rh, GX_CTF_R8, GX_FALSE);
     GXCopyTex(field_0x4, GX_TRUE);
-    GXRestoreFrameBuffer();
+    if (!AuroraConsoleEfb()) {
+        GXRestoreFrameBuffer();
+    }
 #else
     GXSetTexCopySrc(0, 0, mTexWidth, mTexHeight);
     GXSetTexCopyDst(mTexWidth, mTexHeight, GX_CTF_R8, GX_FALSE);

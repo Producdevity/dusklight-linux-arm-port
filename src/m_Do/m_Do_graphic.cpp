@@ -904,6 +904,20 @@ int mDoGph_AfterOfDraw() {
     return 1;
 }
 
+#if TARGET_PC
+// The Dusk bloom and depth-of-field passes copy into renderer-owned textures that have no guest
+// memory; a console EFB renderer gets the console effects instead.
+static dusk::BloomMode bloomMode() {
+    const auto mode = dusk::getSettings().game.bloomMode.getValue();
+    return mode == dusk::BloomMode::Dusk && AuroraConsoleEfb() ? dusk::BloomMode::Classic : mode;
+}
+
+static dusk::DepthOfFieldMode depthOfFieldMode() {
+    const auto mode = dusk::getSettings().game.depthOfFieldMode.getValue();
+    return mode == dusk::DepthOfFieldMode::Dusk && AuroraConsoleEfb() ? dusk::DepthOfFieldMode::Classic : mode;
+}
+#endif
+
 #if PLATFORM_WII || TARGET_PC
 void mDoGph_drawFilterQuad(s8 param_0, s8 param_1) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -1168,14 +1182,14 @@ static void drawDepth2(view_class* param_0, view_port_class* param_1, int param_
             #endif
 
 #if TARGET_PC
-            if (dusk::getSettings().game.depthOfFieldMode.getValue() == dusk::DepthOfFieldMode::Off)
+            if (depthOfFieldMode() == dusk::DepthOfFieldMode::Off)
                 return;
 
             if (!(l_tevColor0.a > -255 && sp8 == 1))
                 return;
 
             TGXTexObj blurTex;
-            if (dusk::getSettings().game.depthOfFieldMode.getValue() == dusk::DepthOfFieldMode::Dusk)
+            if (depthOfFieldMode() == dusk::DepthOfFieldMode::Dusk)
             {
                 drawDepth_blurTex(blurTex);
                 GXLoadTexObj(&blurTex, GX_TEXMAP1);
@@ -1260,7 +1274,7 @@ static void drawDepth2(view_class* param_0, view_port_class* param_1, int param_
             GXSetCurrentMtx(GX_PNMTX0);
 
 #if TARGET_PC
-            if (dusk::getSettings().game.depthOfFieldMode.getValue() == dusk::DepthOfFieldMode::Dusk) {
+            if (depthOfFieldMode() == dusk::DepthOfFieldMode::Dusk) {
                 GXSetNumTevStages(3);
                 GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR_NULL);
             }
@@ -1413,12 +1427,15 @@ void mDoGph_drawFilterQuad(s8 param_0, s8 param_1) {
 void mDoGph_gInf_c::bloom_c::create() {
     if (m_buffer == NULL) {
 #ifdef TARGET_PC
-        m_buffer = (void*)1;
-#else
-        u32 size = GXGetTexBufferSize(FB_WIDTH / 2, FB_HEIGHT / 2, GX_TF_RGBA8, GX_FALSE, 0);
-        m_buffer = mDoExt_getArchiveHeap()->alloc(size, -32);
-        JUT_ASSERT(1621, m_buffer != NULL);
+        if (!AuroraConsoleEfb()) {
+            m_buffer = (void*)1;
+        } else
 #endif
+        {
+            u32 size = GXGetTexBufferSize(FB_WIDTH / 2, FB_HEIGHT / 2, GX_TF_RGBA8, GX_FALSE, 0);
+            m_buffer = mDoExt_getArchiveHeap()->alloc(size, -32);
+            JUT_ASSERT(1621, m_buffer != NULL);
+        }
 
         mEnable = false;
         mMode = 0;
@@ -1430,12 +1447,10 @@ void mDoGph_gInf_c::bloom_c::create() {
 }
 
 void mDoGph_gInf_c::bloom_c::remove() {
-#if !TARGET_PC
-    if (m_buffer != NULL) {
+    if (m_buffer != NULL && DUSK_IF_ELSE(AuroraConsoleEfb(), true)) {
         mDoExt_getArchiveHeap()->free(m_buffer);
         m_buffer = NULL;
     }
-#endif
     mMonoColor.a = 0;
 }
 
@@ -1698,11 +1713,11 @@ void mDoGph_gInf_c::bloom_c::draw2() {
 
 void mDoGph_gInf_c::bloom_c::draw() {
     ZoneScoped;
-    if (dusk::getSettings().game.bloomMode.getValue() == dusk::BloomMode::Dusk) {
+    if (bloomMode() == dusk::BloomMode::Dusk) {
         draw2();
         return;
     }
-    if (dusk::getSettings().game.bloomMode.getValue() != dusk::BloomMode::Classic) {
+    if (bloomMode() != dusk::BloomMode::Classic) {
         return;
     }
 
@@ -1756,13 +1771,16 @@ void mDoGph_gInf_c::bloom_c::draw() {
         }
         if (enabled) {
 #ifdef TARGET_PC
-            GXCreateFrameBuffer(width, height);
-#else
-            // Store off m_buffer to copy over again at the end.
-            GXSetTexCopySrc(0, 0, width / 2, height / 2);
-            GXSetTexCopyDst(width / 2, height / 2, GX_TF_RGBA8, 0);
-            GXCopyTex(m_buffer, 0);
+            if (!AuroraConsoleEfb()) {
+                GXCreateFrameBuffer(width, height);
+            } else
 #endif
+            {
+                // Store off m_buffer to copy over again at the end.
+                GXSetTexCopySrc(0, 0, width / 2, height / 2);
+                GXSetTexCopyDst(width / 2, height / 2, GX_TF_RGBA8, 0);
+                GXCopyTex(m_buffer, 0);
+            }
 
             GXSetNumTevStages(3);
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
@@ -1898,27 +1916,30 @@ void mDoGph_gInf_c::bloom_c::draw() {
             GXCopyTex(zBufferTex, GX_FALSE);
 
 #ifdef TARGET_PC
-            GXRestoreFrameBuffer();
-#else
-            // Copy back m_buffer to screen.
-            GXInitTexObj(&tmp_tex2, m_buffer, width / 2, height / 2, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP,
-                         GX_FALSE);
-            GXInitTexObjLOD(&tmp_tex2, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
-                            GX_ANISO_1);
-            GXLoadTexObj(&tmp_tex2, GX_TEXMAP0);
-            GXSetNumTexGens(1);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x3c);
-            GXSetNumTevStages(1);
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-            GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
-            GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
-                            GX_TEVPREV);
-            GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
-            GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
-                            GX_TEVPREV);
-            GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ONE, GX_LO_OR);
-            mDoGph_drawFilterQuad(2, 2);
+            if (!AuroraConsoleEfb()) {
+                GXRestoreFrameBuffer();
+            } else
 #endif
+            {
+                // Copy back m_buffer to screen.
+                GXInitTexObj(&tmp_tex2, m_buffer, width / 2, height / 2, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP,
+                             GX_FALSE);
+                GXInitTexObjLOD(&tmp_tex2, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
+                                GX_ANISO_1);
+                GXLoadTexObj(&tmp_tex2, GX_TEXMAP0);
+                GXSetNumTexGens(1);
+                GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x3c);
+                GXSetNumTevStages(1);
+                GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+                GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+                GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
+                                GX_TEVPREV);
+                GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+                GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
+                                GX_TEVPREV);
+                GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ONE, GX_LO_OR);
+                mDoGph_drawFilterQuad(2, 2);
+            }
 
             // Now blend our bloom into the real FB.
             GXLoadTexObj(&tmp_tex1, GX_TEXMAP0);
@@ -1965,7 +1986,11 @@ static void retry_captue_frame(view_class* param_0, view_port_class* param_1, in
         var_r23 = height >> 1;
         GXSetTexCopySrc(x_orig, y_orig_pos, width, height);
 #ifdef TARGET_PC
-        GXSetTexCopyDst(width, height, (GXTexFmt)mDoGph_gInf_c::getFrameBufferTimg()->format, GX_FALSE);
+        if (AuroraConsoleEfb()) {
+            GXSetTexCopyDst(var_r24, var_r23, (GXTexFmt)mDoGph_gInf_c::getFrameBufferTimg()->format, GX_TRUE);
+        } else {
+            GXSetTexCopyDst(width, height, (GXTexFmt)mDoGph_gInf_c::getFrameBufferTimg()->format, GX_FALSE);
+        }
 #else
         GXSetTexCopyDst(var_r24, var_r23, (GXTexFmt)mDoGph_gInf_c::getFrameBufferTimg()->format, GX_TRUE);
 #endif

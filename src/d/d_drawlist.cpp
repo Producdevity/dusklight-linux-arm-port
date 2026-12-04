@@ -1590,8 +1590,13 @@ void dDlst_shadowControl_c::imageDraw(Mtx param_0) {
                 r27 = GXGetTexObjWidth(&mShadowTexObj[tex]);
                 r26 = r27 * 2;
 #ifdef TARGET_PC
-                GXCreateFrameBuffer(r26, r26);
-                needsRestore = true;
+                if (AuroraConsoleEfb()) {
+                    GXSetViewport(0.0f, 0.0f, r26, r26, 0.0f, 1.0f);
+                    GXSetScissor(0, 0, r26, r26);
+                } else {
+                    GXCreateFrameBuffer(r26, r26);
+                    needsRestore = true;
+                }
 #else
                 GXSetViewport(0.0f, 0.0f, r26, r26, 0.0f, 1.0f);
                 GXSetScissor(0, 0, r26, r26);
