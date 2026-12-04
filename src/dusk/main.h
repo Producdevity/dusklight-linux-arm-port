@@ -1,10 +1,12 @@
 #pragma once
 
+#include <atomic>
 #include <filesystem>
 namespace dusk {
 
 extern bool IsRunning;
-extern bool IsShuttingDown;
+// Set once by OSResetSystem; read by game threads blocked in OS primitives.
+extern std::atomic<bool> IsShuttingDown;
 extern bool IsGameLaunched;
 extern bool RestartRequested;
 extern std::filesystem::path ConfigPath;

@@ -60,14 +60,15 @@ struct PCMessageQueueData {
     std::condition_variable cvReceive;  // Notified when a message arrives
 };
 
-// Lazy-initialized to avoid DLL static init crashes
+// Lazy-initialized to avoid DLL static init crashes. Never destroyed: game threads can still be
+// blocked on these entries when the process exits.
 static std::mutex& GetMsgQueueMapMutex() {
-    static std::mutex mtx;
-    return mtx;
+    static auto* mtx = new std::mutex;
+    return *mtx;
 }
 static std::unordered_map<OSMessageQueue*, std::unique_ptr<PCMessageQueueData>>& GetMsgQueueMap() {
-    static std::unordered_map<OSMessageQueue*, std::unique_ptr<PCMessageQueueData>> map;
-    return map;
+    static auto* map = new std::unordered_map<OSMessageQueue*, std::unique_ptr<PCMessageQueueData>>;
+    return *map;
 }
 
 static PCMessageQueueData& GetMsgQueueData(OSMessageQueue* mq) {
@@ -81,14 +82,14 @@ static PCMessageQueueData& GetMsgQueueData(OSMessageQueue* mq) {
     return *it->second;
 }
 
-static void ClearMsgQueueMap() {
+static void WakeMsgQueueWaiters() {
     std::lock_guard<std::mutex> lock(GetMsgQueueMapMutex());
-    auto& map = GetMsgQueueMap();
-    for (auto & [_, value] : map) {
+    for (auto& [_, value] : GetMsgQueueMap()) {
+        // Taking the queue lock orders the shutdown flag before any waiter's predicate check.
+        { std::lock_guard<std::mutex> queueLock(value->mtx); }
         value->cvReceive.notify_all();
         value->cvSend.notify_all();
     }
-    map.clear();
 }
 
 void OSInitMessageQueue(OSMessageQueue* mq, OSMessage* msgArray, s32 msgCount) {
@@ -193,12 +194,12 @@ BOOL OSGetResetButtonState() { return FALSE; }
 BOOL OSInitFont(OSFontHeader* fontData) { return FALSE; }
 BOOL OSLink(OSModuleInfo* newModule, void* bss) { return TRUE; }
 
-void ClearCondMap();
+void WakeCondWaiters();
 void OSResetSystem(int reset, u32 resetCode, BOOL forceMenu) {
     OSReport("[PC] OSResetSystem called (reset=%d, code=%u)\n", reset, resetCode);
     dusk::IsShuttingDown = true;
-    ClearMsgQueueMap();
-    ClearCondMap();
+    WakeMsgQueueWaiters();
+    WakeCondWaiters();
 }
 
 void OSSetStringTable(void* stringTable) {}

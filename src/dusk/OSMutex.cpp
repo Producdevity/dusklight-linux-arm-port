@@ -22,14 +22,15 @@ struct PCMutexData {
     std::recursive_mutex nativeMutex;
 };
 
-// Lazy-initialized to avoid DLL static init crashes
+// Lazy-initialized to avoid DLL static init crashes. Never destroyed: game threads can still hold
+// or wait on these entries when the process exits.
 static std::mutex& GetMutexMapMutex() {
-    static std::mutex mtx;
-    return mtx;
+    static auto* mtx = new std::mutex;
+    return *mtx;
 }
 static std::unordered_map<OSMutex*, std::unique_ptr<PCMutexData>>& GetMutexMap() {
-    static std::unordered_map<OSMutex*, std::unique_ptr<PCMutexData>> map;
-    return map;
+    static auto* map = new std::unordered_map<OSMutex*, std::unique_ptr<PCMutexData>>;
+    return *map;
 }
 
 static PCMutexData& GetMutexData(OSMutex* mutex) {
@@ -51,14 +52,14 @@ struct PCCondData {
     std::condition_variable_any cv;
 };
 
-// Lazy-initialized to avoid DLL static init crashes
+// Lazy-initialized to avoid DLL static init crashes. Never destroyed, like the mutex table.
 static std::mutex& GetCondMapMutex() {
-    static std::mutex mtx;
-    return mtx;
+    static auto* mtx = new std::mutex;
+    return *mtx;
 }
 static std::unordered_map<OSCond*, std::unique_ptr<PCCondData>>& GetCondMap() {
-    static std::unordered_map<OSCond*, std::unique_ptr<PCCondData>> map;
-    return map;
+    static auto* map = new std::unordered_map<OSCond*, std::unique_ptr<PCCondData>>;
+    return *map;
 }
 
 static PCCondData& GetCondData(OSCond* cond) {
@@ -72,13 +73,11 @@ static PCCondData& GetCondData(OSCond* cond) {
     return *it->second;
 }
 
-void ClearCondMap() {
+void WakeCondWaiters() {
     std::lock_guard<std::mutex> lock(GetCondMapMutex());
-    auto& map = GetCondMap();
-    for (auto& pair : map) {
+    for (auto& pair : GetCondMap()) {
         pair.second->cv.notify_all();
     }
-    map.clear();
 }
 
 // ============================================================================
