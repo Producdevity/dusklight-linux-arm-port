@@ -19,6 +19,7 @@
 #include "Z2AudioLib/Z2WolfHowlMgr.h"
 #include "c/c_dylink.h"
 #include "d/d_com_inf_game.h"
+#include "d/d_demo.h"
 #include "d/d_s_logo.h"
 #include "d/d_s_menu.h"
 #include "d/d_s_play.h"
@@ -34,7 +35,13 @@
 #include "m_Do/m_Do_machine.h"
 #include "m_Do/m_Do_printf.h"
 #include "m_Do/m_Do_ext2.h"
+#include <chrono>
 #include <cstring>
+
+// A/B bench hooks in Aurora (lib/starlet_bench.cpp).
+extern "C" void aurora_bench_frame();
+extern "C" void aurora_bench_sim_tick();
+extern "C" void aurora_bench_demo(int mode, unsigned frame);
 
 #include "dusk/app_info.hpp"
 #include "dusk/audio/DuskAudioSystem.h"
@@ -305,6 +312,8 @@ void main01(void) {
                     dusk::processCameraCommands();
                     mDoAud_Execute();
                     dusk::game_clock::commit_sim_tick();
+                    aurora_bench_sim_tick();
+                    aurora_bench_demo(dDemo_c::getMode(), dDemo_c::getFrame());
                 }
             }
 
@@ -330,9 +339,25 @@ void main01(void) {
 
             mDoAud_Execute();
             dusk::game_clock::commit_sim_tick();
+            aurora_bench_sim_tick();
+            aurora_bench_demo(dDemo_c::getMode(), dDemo_c::getFrame());
         }
 
         aurora_end_frame();
+        aurora_bench_frame();
+        {
+            // A/B measurement: presented frames per 5 s, identical in both renderers' builds.
+            static auto abStart = std::chrono::steady_clock::now();
+            static unsigned abFrames = 0;
+            ++abFrames;
+            const auto abNow = std::chrono::steady_clock::now();
+            const double abSecs = std::chrono::duration<double>(abNow - abStart).count();
+            if (abSecs >= 5.0) {
+                DuskLog.info("[ab-fps] frames={} secs={:.2f} fps={:.2f}", abFrames, abSecs, abFrames / abSecs);
+                abStart = abNow;
+                abFrames = 0;
+            }
+        }
 
         FrameMark;
 
