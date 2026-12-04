@@ -801,7 +801,13 @@ void mDoGph_gInf_c::updateSafeAreaBounds() {
 void mDoGph_gInf_c::updateRenderSize() {
     u32 width, height;
     AuroraGetRenderSize(&width, &height);
-    JUTVideo::getManager()->setRenderSize(width, height);
+    if (AuroraConsoleEfb()) {
+        // The game renders into the console EFB; the window only sets the aspect ratio.
+        const GXRenderModeObj* mode = JUTVideo::getManager()->getRenderMode();
+        JUTVideo::getManager()->setRenderSize(mode->fbWidth, mode->efbHeight);
+    } else {
+        JUTVideo::getManager()->setRenderSize(width, height);
+    }
     l_tvSize[1].width = static_cast<u16>(static_cast<float>(width) / static_cast<float>(height) *
                                          static_cast<float>(l_tvSize[1].height));
     onWide();
@@ -903,20 +909,6 @@ int mDoGph_AfterOfDraw() {
     mDoGph_gInf_c::endFrame();
     return 1;
 }
-
-#if TARGET_PC
-// The Dusk bloom and depth-of-field passes copy into renderer-owned textures that have no guest
-// memory; a console EFB renderer gets the console effects instead.
-static dusk::BloomMode bloomMode() {
-    const auto mode = dusk::getSettings().game.bloomMode.getValue();
-    return mode == dusk::BloomMode::Dusk && AuroraConsoleEfb() ? dusk::BloomMode::Classic : mode;
-}
-
-static dusk::DepthOfFieldMode depthOfFieldMode() {
-    const auto mode = dusk::getSettings().game.depthOfFieldMode.getValue();
-    return mode == dusk::DepthOfFieldMode::Dusk && AuroraConsoleEfb() ? dusk::DepthOfFieldMode::Classic : mode;
-}
-#endif
 
 #if PLATFORM_WII || TARGET_PC
 void mDoGph_drawFilterQuad(s8 param_0, s8 param_1) {
@@ -1182,14 +1174,14 @@ static void drawDepth2(view_class* param_0, view_port_class* param_1, int param_
             #endif
 
 #if TARGET_PC
-            if (depthOfFieldMode() == dusk::DepthOfFieldMode::Off)
+            if (dusk::getSettings().game.depthOfFieldMode.getValue() == dusk::DepthOfFieldMode::Off)
                 return;
 
             if (!(l_tevColor0.a > -255 && sp8 == 1))
                 return;
 
             TGXTexObj blurTex;
-            if (depthOfFieldMode() == dusk::DepthOfFieldMode::Dusk)
+            if (dusk::getSettings().game.depthOfFieldMode.getValue() == dusk::DepthOfFieldMode::Dusk)
             {
                 drawDepth_blurTex(blurTex);
                 GXLoadTexObj(&blurTex, GX_TEXMAP1);
@@ -1274,7 +1266,7 @@ static void drawDepth2(view_class* param_0, view_port_class* param_1, int param_
             GXSetCurrentMtx(GX_PNMTX0);
 
 #if TARGET_PC
-            if (depthOfFieldMode() == dusk::DepthOfFieldMode::Dusk) {
+            if (dusk::getSettings().game.depthOfFieldMode.getValue() == dusk::DepthOfFieldMode::Dusk) {
                 GXSetNumTevStages(3);
                 GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR_NULL);
             }
@@ -1713,11 +1705,11 @@ void mDoGph_gInf_c::bloom_c::draw2() {
 
 void mDoGph_gInf_c::bloom_c::draw() {
     ZoneScoped;
-    if (bloomMode() == dusk::BloomMode::Dusk) {
+    if (dusk::getSettings().game.bloomMode.getValue() == dusk::BloomMode::Dusk) {
         draw2();
         return;
     }
-    if (bloomMode() != dusk::BloomMode::Classic) {
+    if (dusk::getSettings().game.bloomMode.getValue() != dusk::BloomMode::Classic) {
         return;
     }
 
