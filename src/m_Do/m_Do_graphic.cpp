@@ -1705,15 +1705,14 @@ void mDoGph_gInf_c::bloom_c::draw2() {
 
 void mDoGph_gInf_c::bloom_c::draw() {
     ZoneScoped;
-    if (dusk::getSettings().game.bloomMode.getValue() == dusk::BloomMode::Dusk) {
+    const auto bloomMode = dusk::getSettings().game.bloomMode.getValue();
+    if (bloomMode == dusk::BloomMode::Dusk) {
         draw2();
         return;
     }
-    if (dusk::getSettings().game.bloomMode.getValue() != dusk::BloomMode::Classic) {
-        return;
-    }
 
-    bool enabled = mEnable && m_buffer != NULL;
+    // Off drops only the bloom: the mono filter draws the game's fades and crossfades.
+    bool enabled = bloomMode == dusk::BloomMode::Classic && mEnable && m_buffer != NULL;
     if (mMonoColor.a != 0 || enabled) {
         f32 width = FB_WIDTH;
         f32 height = FB_HEIGHT;
