@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<gameList>
+  <game>
+    <path>./Dusklight (Starlet).sh</path>
+    <name>Dusklight (Starlet)</name>
+    <desc>The Legend of Zelda: Twilight Princess, natively on Linux ARM handhelds: Dusklight, built on the zeldaret decompilation, drawn by Starlet through OpenGL ES. Requires your own disc image.</desc>
+    <releasedate>20061119T000000</releasedate>
+    <developer>Nintendo EAD</developer>
+    <publisher>Nintendo</publisher>
+    <genre>Action-Adventure</genre>
+    <players>1</players>
+    <image>./dusklight-starlet/cover.png</image>
+  </game>
+</gameList>

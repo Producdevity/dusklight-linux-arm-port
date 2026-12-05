@@ -1,0 +1,51 @@
+#!/bin/bash
+# Builds dusklight.ship for aarch64 Linux handhelds in Docker.
+#   build.sh [--pgo-generate | --pgo-use FILE.profdata] BUILD_NAME
+# The build goes to build/BUILD_NAME. The SDL3 headers come from bmdhacks/SDL at $SDL_COMMIT,
+# built once into build/sdl3-install; the package ships PortMaster's binary of it (package.sh).
+# The parent of the repository is also mounted at its host path: a submodule that is a git
+# worktree of a sibling checkout records that absolute path, and git describe reads it.
+# JOBS (default 5) limits the parallel jobs.
+set -euo pipefail
+
+SDL_REPO=https://github.com/bmdhacks/SDL.git
+SDL_COMMIT=6057d79ba
+IMAGE=dusklight-portmaster:bullseye
+
+profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=)
+case "${1:-}" in
+    --pgo-generate) profile=(-DDUSK_PROFILE_GENERATE=ON -DDUSK_PROFILE_USE=); shift ;;
+    --pgo-use)
+        [ -f "${2:-}" ] || { echo "--pgo-use needs a .profdata file" >&2; exit 2; }
+        mkdir -p "$(dirname "$0")/../../build"
+        cp "$2" "$(dirname "$0")/../../build/pgo.profdata"
+        profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=/work/REPO/build/pgo.profdata); shift 2 ;;
+esac
+name=${1:?usage: build.sh [--pgo-generate | --pgo-use FILE.profdata] BUILD_NAME}
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../.." && pwd)
+repo=$(basename "$root")
+parent=$(dirname "$root")
+profile=("${profile[@]//REPO/$repo}")
+
+docker build -q -t "$IMAGE" "$here" >/dev/null
+run() {
+    docker run --rm -v "$parent:/work" -v "$parent:$parent" -w "/work/$repo" -e CARGO_HOME="/work/$repo/build/cargo-home" \
+        "$IMAGE" bash -euo pipefail -c "$1"
+}
+if [ ! -f "$root/build/sdl3-install/lib/libSDL3.so.0" ]; then
+    run "rm -rf build/sdl3-src build/sdl3-build && git clone -q --filter=blob:none $SDL_REPO build/sdl3-src \
+      && git -C build/sdl3-src checkout -q $SDL_COMMIT \
+      && cmake -S build/sdl3-src -B build/sdl3-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+           -DCMAKE_INSTALL_PREFIX=/work/$repo/build/sdl3-install \
+           -DSDL_SDL2_BACKEND=ON -DSDL_GPU=OFF -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_KMSDRM=OFF -DSDL_VULKAN=OFF \
+           -DSDL_PIPEWIRE=OFF -DSDL_PULSEAUDIO=OFF -DSDL_ALSA=OFF -DSDL_JACK=OFF -DSDL_SNDIO=OFF -DSDL_IBUS=OFF \
+           -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_STATIC=OFF -DSDL_SHARED=ON >/dev/null \
+      && cmake --build build/sdl3-build && cmake --install build/sdl3-build >/dev/null"
+fi
+run "cmake -S . -B build/$name -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_SHARED_LIBS=OFF \
+       -DDUSK_ENABLE_CODE_MODS=ON -DCMAKE_C_COMPILER=clang-19 -DCMAKE_CXX_COMPILER=clang++-19 \
+       -DCMAKE_LINKER_TYPE=LLD -DAURORA_SDL3_PROVIDER=system -DCMAKE_PREFIX_PATH=/work/$repo/build/sdl3-install \
+       ${profile[*]} >/dev/null \
+     && cmake --build build/$name --target dusklight-ship --parallel ${JOBS:-5}"
+echo "$root/build/$name/dusklight.ship"

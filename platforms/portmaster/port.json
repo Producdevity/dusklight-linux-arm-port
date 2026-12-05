@@ -1,0 +1,34 @@
+{
+  "version": 4,
+  "name": "dusklight-starlet.zip",
+  "items": [
+    "Dusklight (Starlet).sh",
+    "dusklight-starlet"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Dusklight (Starlet)",
+    "porter": [
+      "Producdevity"
+    ],
+    "desc": "Dusklight, the native port of The Legend of Zelda: Twilight Princess built on the zeldaret decompilation, drawn by Starlet through OpenGL ES.",
+    "desc_md": null,
+    "inst": "Copy your own Twilight Princess GameCube or Wii disc image (.iso, .gcm or .rvz) to dusklight-starlet/assets. An installed PortMaster Dusklight's disc and saves are used automatically.",
+    "inst_md": null,
+    "genres": [
+      "adventure",
+      "action"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": true,
+    "runtime": [],
+    "store": [],
+    "availability": "paid",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": "2.31"
+  }
+}
