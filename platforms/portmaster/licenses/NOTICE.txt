@@ -3,14 +3,14 @@ Dusklight (Starlet) for PortMaster
 dusklight.aarch64 combines:
 - Dusklight (https://github.com/TwilitRealm/dusklight), CC0 1.0, with the Linux ARM changes of
   https://github.com/bmdhacks/dusklight: LICENSE.dusklight.md
-- Aurora (https://github.com/encounter/aurora) with the GLES changes of
-  https://github.com/bmdhacks/aurora, MIT: LICENSE.aurora.txt; borealis, MIT: LICENSE.borealis.txt
+- Aurora (https://github.com/encounter/aurora) with the Starlet hooks of
+  https://github.com/Producdevity/aurora, MIT: LICENSE.aurora.txt; borealis, MIT: LICENSE.borealis.txt
 - Starlet, the GameCube and Wii graphics layer, GPL-3.0: LICENSE.starlet.txt
 - sbc-port-overlay, MIT: LICENSE.sbc-port-overlay.txt, with the Spleen font, BSD-2-Clause:
   LICENSE.spleen.txt
-- abseil, capstone, cxxopts, fmt, funchook, Dear ImGui, libjpeg-turbo, miniz, nlohmann/json, nod,
-  RmlUi, Tracy, xxHash and Zstandard under the licenses in this folder; SQLite and Freeverb are
-  public domain.
+- abseil, capstone, cxxopts, Dawn, fmt, funchook, Dear ImGui, LLVM libc++ and libc++abi, miniz,
+  nlohmann/json, nod, PicoSHA2, RmlUi, Tracy, xxHash and Zstandard under the licenses in this
+  folder; SQLite and Freeverb are public domain.
 
 Because Starlet is GPL-3.0, the combined binary is distributed under GPL-3.0. Its complete source
 is https://github.com/Producdevity/dusklight-linux-arm-port at the tag named in ../VERSION, with

@@ -43,6 +43,7 @@
 #include "dusk/autosave.h"
 #include "dusk/memory.h"
 #include "dusk/mods/item.hpp"
+#include "dusk/trigger_viewer.h"
 #include "dusk/ui/ui.hpp"
 #include "mods/items.h"
 #endif
@@ -677,6 +678,10 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
         dComIfG_Ccsp()->Draw();
         dComIfG_Bgsp().Draw();
 
+        #if TARGET_PC
+        dusk::TriggerView::execute();
+        #endif
+
         #if DEBUG
         dPath_Draw();
         #endif
@@ -1090,6 +1095,12 @@ void dScnPly_c::offReset() {
         field_0x1d4 = 0;
     }
 }
+
+#ifdef TARGET_PC
+void dScnPly_c::setPauseTimer(s8 time) {
+    nextPauseTimer = dusk::getSettings().game.noHitStun ? 0 : time;
+}
+#endif
 
 static int phase_00(dScnPly_c* i_this) {
     if (!i_this->resetGame()) {
@@ -1580,12 +1591,12 @@ static int phase_5(dScnPly_c* i_this) {
 
             OS_REPORT("\x1b[32mリソースプリロード %d/%d\n\x1b[m", goodLoads, loadNum);
         }
-    
+
         if (phase_state == cPhs_COMPLEATE_e) {
             resPreLoadTime1 = OSGetTime();
             OS_REPORT("\x1b[32mリソースプリロード %lld ms\n\x1b[m", OSTicksToMilliseconds(resPreLoadTime1 - resPreLoadTime0));
         }
-    
+
         return phase_state;
     }
 

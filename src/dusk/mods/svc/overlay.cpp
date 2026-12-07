@@ -1,15 +1,17 @@
+#include "internal.hpp"
 #include "registry.hpp"
-#include "slot_map.hpp"
 
-#include <borealis/log.hpp>
-#include "JSystem/JKernel/JKRArchive.h"
-#include "aurora/dvd.h"
 #include "dusk/mods/loader/loader.hpp"
+#include "dusk/utilities.hpp"
 #include "mods/svc/overlay.h"
+
+#include "JSystem/JKernel/JKRArchive.h"
+
+#include <aurora/dvd.h>
+#include <borealis/log.hpp>
 
 #include <algorithm>
 #include <cstdint>
-#include <cstring>
 #include <mutex>
 #include <string_view>
 #include <unordered_map>
@@ -68,12 +70,12 @@ void claim_overlay_path(std::unordered_map<std::string, const LoadedMod*>& claim
 void find_overlay_files(std::vector<AuroraOverlayFile>& files, LoadedMod& mod,
     std::unordered_map<std::string, const LoadedMod*>& claims) {
     for (const auto& file : mod.bundle->getFileNames()) {
-        if (file.rfind("overlay/", 0) != 0) {
+        if (!file.starts_with("overlay/")) {
             continue;
         }
 
         auto overlayPath = file.substr("overlay/"s.size());
-        assert(overlayPath.rfind('/', 0) != 0);
+        assert(!overlayPath.starts_with('/'));
         overlayPath.insert(0, "/");
 
         const auto size = mod.bundle->getFileSize(file);
@@ -254,22 +256,14 @@ bool consume_overlays_dirty() {
 
 constexpr size_t kMaxOverlayFileSize = UINT32_MAX;
 
-bool is_valid_disc_path(const char* discPath) {
-    if (discPath == nullptr) {
-        return false;
-    }
-    const std::string_view path{discPath};
-    return path.rfind('/', 0) == 0 && is_safe_resource_path(path.substr(1));
-}
-
 ModResult overlay_add_file(
     ModContext* context, const char* discPath, const char* bundlePath, OverlayHandle* outHandle) {
     if (outHandle != nullptr) {
         *outHandle = 0;
     }
     auto* mod = mod_from_context(context);
-    if (mod == nullptr || !is_valid_disc_path(discPath) || bundlePath == nullptr ||
-        !is_safe_resource_path(bundlePath))
+    if (mod == nullptr || discPath == nullptr || !utils::is_valid_disc_path(discPath) ||
+        bundlePath == nullptr || !utils::is_safe_resource_path(bundlePath))
     {
         return MOD_INVALID_ARGUMENT;
     }
@@ -300,8 +294,8 @@ ModResult overlay_add_buffer(ModContext* context, const char* discPath, const vo
         *outHandle = 0;
     }
     auto* mod = mod_from_context(context);
-    if (mod == nullptr || !is_valid_disc_path(discPath) || (data == nullptr && size != 0) ||
-        size > kMaxOverlayFileSize)
+    if (mod == nullptr || discPath == nullptr || !utils::is_valid_disc_path(discPath) ||
+        (data == nullptr && size != 0) || size > kMaxOverlayFileSize)
     {
         return MOD_INVALID_ARGUMENT;
     }

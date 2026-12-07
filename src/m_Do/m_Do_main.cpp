@@ -5,119 +5,108 @@
  */
 
 #include "m_Do/m_Do_main.h"
-#include <dolphin/vi.h>
-#include <cstring>
 #include "DynamicLink.h"
 #include "JSystem/JAudio2/JASAudioThread.h"
-#include "JSystem/JAudio2/JAUSectionHeap.h"
 #include "JSystem/JAudio2/JAUSoundTable.h"
 #include "JSystem/JFramework/JFWSystem.h"
-#include "JSystem/JHostIO/JORServer.h"
 #include "JSystem/JKernel/JKRAram.h"
 #include "JSystem/JKernel/JKRSolidHeap.h"
 #include "JSystem/JUtility/JUTConsole.h"
+#include "JSystem/JUtility/JUTReport.h"
 #include "JSystem/JUtility/JUTException.h"
 #include "JSystem/JUtility/JUTProcBar.h"
-#include "JSystem/JUtility/JUTReport.h"
-#include "SSystem/SComponent/c_counter.h"
-#include "SSystem/SComponent/c_API_graphic.h"
+#include "JSystem/JHostIO/JORServer.h"
 #include "Z2AudioLib/Z2WolfHowlMgr.h"
 #include "c/c_dylink.h"
 #include "d/d_com_inf_game.h"
-#include "d/d_debug_pad.h"
 #include "d/d_demo.h"
 #include "d/d_s_logo.h"
 #include "d/d_s_menu.h"
 #include "d/d_s_play.h"
 #include "d/d_debug_pad.h"
 #include "d/d_menu_window.h"
-#include "dusk/time.h"
 #include "f_ap/f_ap_game.h"
 #include "f_op/f_op_msg.h"
 #include "m_Do/m_Do_MemCard.h"
 #include "m_Do/m_Do_Reset.h"
 #include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_dvd_thread.h"
-#include "m_Do/m_Do_ext2.h"
 #include "m_Do/m_Do_graphic.h"
 #include "m_Do/m_Do_machine.h"
 #include "m_Do/m_Do_printf.h"
 #include "m_Do/m_Do_ext2.h"
-#include "SSystem/SComponent/c_counter.h"
 #include <chrono>
 #include <cstring>
-#include <sstream>
 
-// A/B bench hooks in Aurora's Starlet back end (lib/starlet_backend/bench.cpp).
+// A/B bench hooks in Aurora (lib/starlet_bench.cpp).
 extern "C" void aurora_bench_frame();
 extern "C" void aurora_bench_sim_tick();
 extern "C" void aurora_bench_demo(int mode, unsigned frame);
 
-#include <borealis/aurora_log.h>
-#include <borealis/cli.hpp>
-#include <borealis/crash.hpp>
-#include <borealis/io.hpp>
-#include <borealis/sentry.hpp>
-#include "dusk/crash_handler.h"
-#include <borealis/version.h>
-#include <filesystem>
-#include <system_error>
-#include <thread>
-#include "SSystem/SComponent/c_API.h"
 #include "dusk/app_info.hpp"
+#include "dusk/audio/DuskAudioSystem.h"
+#include "dusk/audio/DuskDsp.hpp"
+#include "dusk/commands.hpp"
+#include "dusk/config.hpp"
 #include "dusk/data.hpp"
+#include "dusk/discord_presence.hpp"
 #include "dusk/dusk.h"
-#include "dusk/frame_interpolation.h"
 #include "dusk/game_clock.h"
+#include "dusk/game_combos.h"
 #include "dusk/gyro.h"
+#include "dusk/hq_minimap.hpp"
 #include "dusk/imgui/ImGuiConsole.hpp"
 #include "dusk/imgui/ImGuiEngine.hpp"
+#include "dusk/interp/frame_interpolation.h"
 #include "dusk/iso_validate.hpp"
 #include "dusk/logging.h"
 #include "dusk/main.h"
-#include "dusk/hq_minimap.hpp"
 #include "dusk/mod_loader.hpp"
 #include "dusk/mods/svc/window.hpp"
 #include "dusk/mouse.h"
 #include "dusk/os.h"
 #include "dusk/presentation.hpp"
+#include "dusk/settings.h"
+#include "dusk/speedrun.h"
+#include "dusk/texture_replacements.hpp"
+#include "dusk/time.h"
+#include "dusk/ui/command_console.hpp"
 #include "dusk/ui/menu_bar.hpp"
 #include "dusk/ui/overlay.hpp"
 #include "dusk/ui/prelaunch.hpp"
 #include "dusk/ui/preset.hpp"
-#include "dusk/ui/touch_controls.hpp"
-#include "dusk/ui/ui.hpp"
-
-#include <aurora/aurora.h>
-#include <aurora/event.h>
-#include <aurora/main.h>
-#include <aurora/dvd.h>
-#include <dolphin/dvd.h>
-
-#include "SDL3/SDL_init.h"
-#include "SDL3/SDL_iostream.h"
-#include "SDL3/SDL_misc.h"
-#include "cxxopts.hpp"
-#include "d/actor/d_a_movie_player.h"
-#include "dusk/audio/DuskAudioSystem.h"
-#include "dusk/audio/DuskDsp.hpp"
-#include "dusk/config.hpp"
-#include "dusk/speedrun.h"
-#include "dusk/settings.h"
-#include "dusk/texture_replacements.hpp"
-#include "dusk/io.hpp"
-#include "dusk/version.hpp"
-#include "dusk/discord_presence.hpp"
-#include "tracy/Tracy.hpp"
-#include "f_pc/f_pc_draw.h"
-#include "tracy/Tracy.hpp"
-#include <RmlUi/Core.h>
-#ifdef __APPLE__
-#include <TargetConditionals.h>
-#endif
-
 #if BOREALIS_HAS_SENTRY
 #include "dusk/ui/reporting.hpp"
+#endif
+#include "dusk/ui/touch_controls.hpp"
+#include "dusk/ui/ui.hpp"
+#include "dusk/version.hpp"
+
+#include "d/actor/d_a_movie_player.h"
+
+#include "SSystem/SComponent/c_API_graphic.h"
+
+#include <aurora/aurora.h>
+#include <aurora/dvd.h>
+#include <aurora/event.h>
+#include <borealis/aurora_log.h>
+#include <borealis/cli.hpp>
+#include <borealis/crash.hpp>
+#include <borealis/io.hpp>
+#include <borealis/sentry.hpp>
+#include <borealis/task.hpp>
+#include <borealis/version.h>
+#include <cxxopts.hpp>
+#include <dolphin/dvd.h>
+#include <SDL3/SDL_init.h>
+#include <tracy/Tracy.hpp>
+
+#include <filesystem>
+#include <system_error>
+#include <thread>
+
+#ifdef __APPLE__
+#include <TargetConditionals.h>
 #endif
 
 // --- GLOBALS ---
@@ -168,9 +157,6 @@ AuroraInfo auroraInfo;
 
 bool launchUILoop() {
     while (dusk::IsRunning && !dusk::IsGameLaunched) {
-        if (dusk::crash_handler::termination_requested()) {
-            return false;
-        }
         const AuroraEvent* event = aurora_update();
         while (event != nullptr && event->type != AURORA_NONE) {
             switch (event->type) {
@@ -225,7 +211,9 @@ void main01(void) {
     }
 
     // Loader Init
+#if !TARGET_PC
     mDoDvdThd_callback_c::create((mDoDvdThd_callback_func)LOAD_COPYDATE, NULL);
+#endif
 
     OSReport("Calling fapGm_Create()...\n");
     fapGm_Create();
@@ -304,64 +292,50 @@ void main01(void) {
         dusk::ui::update();
 
         const auto timing = dusk::game_clock::advance();
-        const auto interpolationMode = dusk::getSettings().game.enableFrameInterpolation.getValue();
         if (timing.separatePresentation) {
             if (timing.numSimTicks > 0) {
-                dusk::frame_interp::begin_frame(interpolationMode, true, 0.0f);
-                dusk::frame_interp::set_ui_tick_pending(true);
+                dusk::interp::begin_frame(0.0f);
                 for (int i = 0; i < timing.numSimTicks; ++i) {
                     // When a capture is pending, it has to be painted before the next sim tick.
                     if (dMw_isCapturePending()) {
                         break;
                     }
                     if (timing.interpolating) {
-                        dusk::frame_interp::begin_sim_tick();
+                        dusk::interp::begin_sim_tick();
                     }
                     dusk::game_clock::begin_sim_tick();
                     mDoCPd_c::read();
                     dusk::mouse::read();
                     dusk::gyro::read(dusk::game_clock::kSimPeriod);
+                    dusk::processGameCombos();
                     fapGm_Execute();
+                    dusk::processCameraCommands();
                     mDoAud_Execute();
-                    // Decoupled mode suppresses the painter-internal state machines at their
-                    // original sites (the painter runs at the render rate there), so they are
-                    // stepped here instead -- once per tick, not once per paint.
-                    if (dusk::game_clock::decoupled_active()) {
-                        dusk::game_clock::advance_paint_side_calcs();
-                    }
                     dusk::game_clock::commit_sim_tick();
                     aurora_bench_sim_tick();
                     aurora_bench_demo(dDemo_c::getMode(), dDemo_c::getFrame());
                 }
             }
 
-            const float interpolationStep =
-                timing.interpolating ? dusk::game_clock::sample_interpolation_step() : 1.0f;
-            dusk::frame_interp::begin_frame(interpolationMode, false, interpolationStep);
-            if (timing.interpolating) {
-                dusk::frame_interp::interpolate();
-                dusk::frame_interp::begin_presentation_camera();
-            }
-
+            const float step = timing.interpolating ? dusk::game_clock::sample_interpolation_step() : 1.0f;
+            dusk::interp::begin_presentation(step);
             fpcM_DrawIterater((fpcM_DrawIteraterFunc)fpcM_Draw);
             cAPIGph_Painter();
-            if (timing.interpolating) {
-                dusk::frame_interp::end_presentation_camera();
-            }
-            dusk::frame_interp::set_ui_tick_pending(false);
+            dusk::interp::end_presentation();
         } else {
-            dusk::frame_interp::begin_frame(dusk::FrameInterpMode::Off, true, 0.0f);
-            dusk::frame_interp::set_ui_tick_pending(true);
+            dusk::interp::begin_frame(0.0f);
             dusk::game_clock::begin_sim_tick();
 
             // Game Inputs
             mDoCPd_c::read();
             dusk::mouse::read();
             dusk::gyro::read(timing.dt);
+            dusk::processGameCombos();
 
             // EXECUTE GAME LOGIC & RENDER
             // This calls mDoGph_Painter -> JFWDisplay -> GX Functions
             fapGm_Execute();
+            dusk::processCameraCommands();
 
             mDoAud_Execute();
             dusk::game_clock::commit_sim_tick();
@@ -413,7 +387,7 @@ void main01(void) {
         } else {
             main_loop_limiter.Reset();
         }
-    } while (dusk::IsRunning && !dusk::crash_handler::termination_requested());
+    } while (dusk::IsRunning);
 
     exit:;
     dusk::mods::ModLoader::instance().shutdown();
@@ -543,7 +517,8 @@ static void log_build_info() {
     DuskLog.info("Platform: {}", BOREALIS_PLATFORM_NAME);
 }
 
-static void mods_init(const std::filesystem::path& mods_dir) {    // Mod search directories, highest priority first: user dir (--mods replaces it), then
+static void mods_init(const std::filesystem::path& mods_dir) {
+    // Mod search directories, highest priority first: user dir (--mods replaces it), then
     // mods/ next to the app, then install-bundled mods inside the app bundle.
     {
         std::vector<dusk::mods::ModSearchDir> modDirs;
@@ -760,12 +735,6 @@ int game_main(int argc, char* argv[]) {
         config.pauseOnFocusLost = dusk::getSettings().game.pauseOnFocusLost;
         config.imGuiInitCallback = &aurora_imgui_init_callback;
         config.allowTextureDumps = false;
-        // Seed the frame buffer scale before aurora initializes so the render targets are
-        // created at the configured size from the first frame. Applying it later (as the
-        // post-init call below still does for UI-driven changes) forces a mid-session resize,
-        // which recreates render targets from the game thread while the render worker may
-        // still hold the GL context.
-        VISetFrameBufferScale(dusk::getSettings().game.internalResolutionScale.getValue());
         auroraInfo = aurora_initialize(argc, argv, &config);
     }
 
@@ -786,23 +755,16 @@ int game_main(int argc, char* argv[]) {
     } else {
         AuroraSetViewportPolicy(AURORA_VIEWPORT_STRETCH);
     }
-    VISetFrameBufferScale(dusk::getSettings().game.internalResolutionScale.getValue());
-    switch (dusk::getSettings().game.resampler.getValue()) {    case dusk::Resampler::Area:
-        aurora_set_resampler(SAMPLER_AREA);
-        break;
-    case dusk::Resampler::Bilinear:
-    default:
-        aurora_set_resampler(SAMPLER_BILINEAR);
-        break;
-    }
+    dusk::applyInternalResolutionScale(dusk::getSettings().game.internalResolutionScale.getValue());
+    dusk::applyResampler(dusk::getSettings().game.resampler.getValue());
 
     dusk::audio::SetMasterVolume(dusk::audio::MasterVolumeToLinear(dusk::getSettings().audio.masterVolume / 100.0f));
     dusk::audio::SetEnableReverb(dusk::getSettings().audio.enableReverb);
-    dusk::audio::EnableHrtf = dusk::getSettings().audio.enableHrtf;
 
     // Run ImGui UI loop if Aurora couldn't initialize a backend
     if (auroraInfo.backend == BACKEND_NULL) {
         launchUILoop();
+        borealis::shutdown();
         borealis::sentry::shutdown();
         borealis::log::shutdown();
         fflush(stdout);
@@ -826,18 +788,26 @@ int game_main(int argc, char* argv[]) {
     dusk::ui::push_document(std::make_unique<dusk::ui::Overlay>(), true, true);
     dusk::ui::push_document(std::make_unique<dusk::ui::TouchControls>(), false, true);
     dusk::ui::push_document(std::make_unique<dusk::ui::MenuBar>(), false);
+    dusk::ui::push_document(std::make_unique<dusk::ui::CommandConsole>(), false);
 
     // Invalidate a bad saved isoPath so that Dusklight can't get blocked from starting up.
     // This is only a metadata check; full hash verification is handled by the prelaunch UI.
     bool forcePreLaunchUI = false;
     bool saveConfigBeforePrelaunch = false;
 
-    const std::string p = dusk::getSettings().backend.isoPath;
+    borealis::io::PathAccess dvdPathAccess;
+    const auto resolveDvdLocation = [&dvdPathAccess](const std::string& location) {
+        dvdPathAccess = borealis::io::access_path(location);
+        return dvdPathAccess ? borealis::io::fs_path_to_string(dvdPathAccess.path()) : location;
+    };
+
+    const std::string savedLocation = dusk::getSettings().backend.isoPath;
     dusk::iso::DiscInfo discInfo{};
-    if (!p.empty() &&
-        dusk::iso::inspect(p.c_str(), discInfo) != dusk::iso::ValidationError::Success)
+    if (!savedLocation.empty() &&
+        dusk::iso::inspect(savedLocation.c_str(), discInfo) != dusk::iso::ValidationError::Success)
     {
-        DuskLog.warn("Saved DVD image path failed validation, clearing configured path: {}", p);
+        DuskLog.warn("Saved DVD image location failed validation, clearing it: {}",
+            borealis::io::display_name(savedLocation));
         dusk::getSettings().backend.isoPath.setValue("");
         dusk::getSettings().backend.isoVerification.setValue(dusk::DiscVerificationState::Unknown);
         forcePreLaunchUI = true;
@@ -846,18 +816,23 @@ int game_main(int argc, char* argv[]) {
 
     bool skipPreLaunchUI = dusk::getSettings().backend.skipPreLaunchUI.getValue();
 
-    std::string dvd_path = dusk::getSettings().backend.isoPath;
+    std::string dvdLocation = dusk::getSettings().backend.isoPath;
+    std::string dvdPath = resolveDvdLocation(dvdLocation);
     bool dvd_opened = false;
     if (parsed_arg_options.count("dvd")) {
-        dvd_path = parsed_arg_options["dvd"].as<std::string>();
-        if (dusk::iso::inspect(dvd_path.c_str(), discInfo) == dusk::iso::ValidationError::Success) {
-            DuskLog.info("Loading DVD image from command line: {}", dvd_path);
-            dvd_opened = aurora_dvd_open(dvd_path.c_str());
+        dvdLocation = parsed_arg_options["dvd"].as<std::string>();
+        dvdPath = resolveDvdLocation(dvdLocation);
+        if (dusk::iso::inspect(dvdLocation.c_str(), discInfo) ==
+            dusk::iso::ValidationError::Success)
+        {
+            DuskLog.info("Loading DVD image from command line: {}", dvdPath);
+            dvd_opened = aurora_dvd_open(dvdPath.c_str());
             if (!dvd_opened) {
-                DuskLog.warn("Failed to open DVD image from command line: {}, opening prelaunch UI", dvd_path);
+                DuskLog.warn("Failed to open DVD image from command line: {}, opening prelaunch UI",
+                    dvdPath);
                 forcePreLaunchUI = true;
             } else {
-                dusk::getSettings().backend.isoPath.setValue(dvd_path);
+                dusk::getSettings().backend.isoPath.setValue(dvdLocation);
                 dusk::getSettings().backend.isoVerification.setValue(
                     dusk::DiscVerificationState::Unknown);
                 dusk::config::save();
@@ -865,13 +840,14 @@ int game_main(int argc, char* argv[]) {
                 skipPreLaunchUI = true;
             }
         } else {
-            DuskLog.warn("DVD image from command line failed validation: {}, opening prelaunch UI", dvd_path);
+            DuskLog.warn(
+                "DVD image from command line failed validation: {}, opening prelaunch UI", dvdPath);
             forcePreLaunchUI = true;
         }
     }
 
     // If we can't load right into the game, stop requesting to load a stage or save
-    if (forcePreLaunchUI || dvd_path.empty()) {
+    if (forcePreLaunchUI || dvdPath.empty()) {
         if (dusk::StageRequested.set) {
             DuskLog.warn("Cannot load stage {} because no iso path is set, opening prelaunch UI",dusk::StageRequested.stage);
             dusk::StageRequested = {};
@@ -918,6 +894,7 @@ int game_main(int argc, char* argv[]) {
 
             // pre game launch ui main loop
             if (!launchUILoop()) {
+                borealis::shutdown();
                 borealis::sentry::shutdown();
                 borealis::log::shutdown();
                 fflush(stdout);
@@ -932,18 +909,19 @@ int game_main(int argc, char* argv[]) {
             }
         }
 
-        dvd_path = dusk::getSettings().backend.isoPath;
-        if (dvd_path.empty()) {
+        dvdLocation = dusk::getSettings().backend.isoPath;
+        dvdPath = resolveDvdLocation(dvdLocation);
+        if (dvdPath.empty()) {
             DuskLog.fatal("No DVD image specified, unable to boot!");
         }
-        if (!dusk::IsGameLaunched &&
-            dusk::iso::inspect(dvd_path.c_str(), discInfo) != dusk::iso::ValidationError::Success)
+        if (!dusk::IsGameLaunched && dusk::iso::inspect(dvdLocation.c_str(), discInfo) !=
+                                         dusk::iso::ValidationError::Success)
         {
-            DuskLog.fatal("DVD image failed validation: {}", dvd_path);
+            DuskLog.fatal("DVD image failed validation: {}", dvdPath);
         }
-        DuskLog.info("Loading DVD image: {}", dvd_path);
-        if (!aurora_dvd_open(dvd_path.c_str())) {
-            DuskLog.fatal("Failed to open DVD image: {}", dvd_path);
+        DuskLog.info("Loading DVD image: {}", dvdPath);
+        if (!aurora_dvd_open(dvdPath.c_str())) {
+            DuskLog.fatal("Failed to open DVD image: {}", dvdPath);
         }
 
         dusk::IsGameLaunched = true;
@@ -1008,9 +986,9 @@ int game_main(int argc, char* argv[]) {
     OSReport("Starting main01 (Game Loop)...\n");
 
     main01();
+    borealis::shutdown();
 
     // We need to cleanly shut down the threads to avoid crashes on shutdown.
-    // (Upstream's daMP_c_Finish supersedes this fork's old dusk::MoviePlayerShutdown.)
     if (daMP_c::m_myObj) {
         daMP_c::m_myObj->daMP_c_Finish();
     }
@@ -1028,6 +1006,7 @@ int game_main(int argc, char* argv[]) {
 #if BOREALIS_HAS_DISCORD
     dusk::discord::shutdown();
 #endif
+    dusk::audio::Shutdown();
     dusk::ui::shutdown();
     dusk::texture_replacements::shutdown();
     dusk::config::shutdown();

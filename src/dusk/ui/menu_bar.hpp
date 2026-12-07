@@ -20,6 +20,7 @@ public:
     void update() override;
     bool focus() override;
     bool visible() const override;
+    bool permanent() const override { return true; }
 
     static void refresh_tabs();
 
@@ -31,6 +32,7 @@ private:
     void update_safe_area() noexcept;
 
     Rml::Element* mRoot;
+    Button* mModsButton = nullptr;
     std::unique_ptr<TabBar> mTabBar;
     std::unique_ptr<Button> mCloseButton;
     Insets mTabBarPadding;

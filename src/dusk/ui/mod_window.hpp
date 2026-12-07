@@ -1,7 +1,10 @@
 #pragma once
 
+#include "dropdown_button.hpp"
 #include "pane.hpp"
 #include "window.hpp"
+
+#include <borealis/file_select.hpp>
 
 #include <climits>
 
@@ -16,11 +19,16 @@ struct ModControlSpec {
         String,
         Select,
         Color,
+        FilePicker,
+        IconButton,
+        Dropdown,
     };
 
     Kind kind = Kind::Button;
     Rml::String label;
+    Rml::String icon;
     Rml::String helpRml;
+    Rml::String tooltip;
     std::function<void()> onPressed;
     std::function<bool()> getBool;
     std::function<void(bool)> setBool;
@@ -38,13 +46,16 @@ struct ModControlSpec {
     Rml::String prefix;
     Rml::String suffix;
     std::vector<Rml::String> options;
+    std::vector<DropdownButton::Option> dropdownOptions;
     int maxLength = -1;
     bool stringSetOnChange = false;
     std::vector<Rml::String> colorPresets;
     bool colorAlpha = false;
+    std::vector<borealis::file_select::Filter> fileFilters;
+    bool directoryMode = false;
 };
 
-Component* build_mod_control(Pane& pane, Pane* helpPane, ModControlSpec spec);
+Component* build_mod_control(Component& container, Pane& pane, Pane* helpPane, ModControlSpec spec);
 
 // A mod-owned tabbed two-pane window.
 class ModWindow : public Window {

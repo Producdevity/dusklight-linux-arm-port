@@ -2,6 +2,7 @@
 
 #include <borealis/log.hpp>
 #include "dusk/mods/loader/loader.hpp"
+#include "dusk/utilities.hpp"
 #include "mods/svc/texture.h"
 
 #include <aurora/texture.hpp>
@@ -138,7 +139,7 @@ const LoadedMod* find_static_conflict(
 void register_static_textures(LoadedMod& mod, ModTextureRecord& record) {
     std::vector<std::string> candidates;
     for (const auto& file : mod.bundle->getFileNames()) {
-        if (file.rfind("textures/", 0) != 0 || !has_replacement_extension(file)) {
+        if (!file.starts_with("textures/") || !has_replacement_extension(file)) {
             continue;
         }
         auto filename = final_path_component(file);
@@ -397,7 +398,7 @@ ModResult texture_register_file(
         *outHandle = 0;
     }
     auto* mod = mod_from_context(context);
-    if (mod == nullptr || bundlePath == nullptr || !is_safe_resource_path(bundlePath)) {
+    if (mod == nullptr || bundlePath == nullptr || !utils::is_safe_resource_path(bundlePath)) {
         return MOD_INVALID_ARGUMENT;
     }
 

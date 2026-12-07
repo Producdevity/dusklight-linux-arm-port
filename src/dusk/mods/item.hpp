@@ -20,6 +20,7 @@ struct ItemCheckResult {
     uint32_t tag = 0;
     uint8_t itemNo = 0;
     uint8_t displayItemNo = 0;
+    bool was_resolved = false;
 };
 
 ItemCheckResolution item_check_resolve(const char* name, uint8_t itemNo, fopAc_ac_c* giver);
@@ -57,6 +58,13 @@ uint32_t item_check_message(uint16_t group, uint32_t messageId);
 bool item_give_queue_dispatching();
 uint32_t item_give_queue_take_tag();
 
+struct BossItemActorSpeeds {
+    f32 f;
+    f32 y;
+};
+void set_boss_item_actor_speeds(f32 f, f32 y);
+BossItemActorSpeeds get_boss_item_actor_speeds();
+
 namespace detail {
 struct CommittedCheck {
     uint8_t vanillaItem = 0;
@@ -93,7 +101,7 @@ public:
             .first->second;
     }
 
-    bool contains(uint32_t giveTag) const { return mChecks.count(giveTag) != 0; }
+    bool contains(uint32_t giveTag) const { return mChecks.contains(giveTag); }
 
     void erase(uint32_t giveTag) { mChecks.erase(giveTag); }
 

@@ -1,9 +1,13 @@
 #include "dusk/game_mode.hpp"
-#include "JSystem/JUtility/JUTGamePad.h"
-#include "aurora/lib/logging.hpp"
+
 #include "dusk/config.hpp"
 #include "dusk/ui/prelaunch.hpp"
+
 #include "m_Do/m_Do_MemCard.h"
+
+#include "JSystem/JUtility/JUTGamePad.h"
+
+#include <aurora/lib/logging.hpp>
 
 namespace dusk::gamemode {
 namespace {
@@ -21,7 +25,7 @@ GameModeManager::GameModeManager() {
 void GameModeManager::setGameModeToPrevious() {
     // Restore the previously selected game mode if still registered.
     GameModeId id = getSettings().game.lastSelectedGameModeId;
-    if (mRegisteredGameModes.count(id) == 0) {
+    if (!mRegisteredGameModes.contains(id)) {
         setCurrentGameMode(kVanillaGameModeId);
         return;
     }
@@ -36,7 +40,7 @@ void GameModeManager::registerGameMode(const GameMode& gameMode) {
         Log.fatal("No display name specified for game mode {}", gameMode.getId());
     }
 
-    if (mRegisteredGameModes.count(gameMode.getId()) != 0) {
+    if (mRegisteredGameModes.contains(gameMode.getId())) {
         Log.warn("Attempting to re-register existing game mode {}", gameMode.getId());
         return;
     }
@@ -66,7 +70,7 @@ bool GameModeManager::setCurrentGameMode(const GameModeId& id) {
     if (mCurrentGameModeId == id) {
         return true;
     }
-    if (mRegisteredGameModes.count(id) == 0) {
+    if (!mRegisteredGameModes.contains(id)) {
         Log.warn("Attempting to configure unknown game mode {}", id);
         return false;
     }

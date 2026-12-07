@@ -5,6 +5,7 @@
 #include "dusk/logging.h"
 #include "dusk/mods/loader/loader.hpp"
 #include "dusk/settings.h"
+#include "dusk/utilities.hpp"
 
 #include "helpers/bits.hpp"
 
@@ -164,14 +165,6 @@ bool valid_group(uint16_t group) {
     return group <= kGroupMax;
 }
 
-bool valid_debug_name(const char* name) {
-    if (name == nullptr) {
-        return false;
-    }
-    const std::string_view value{name};
-    return !value.empty() && value.size() <= kDebugNameMax;
-}
-
 int32_t mod_priority(const mods::LoadedMod& mod) {
     int32_t priority = 0;
     for (const auto& candidate : mods::ModLoader::instance().mods()) {
@@ -276,7 +269,7 @@ bool parse_resource(const void* data, uint16_t group, ResourceInfo& out) {
 
 const GraphRecord* graph_for_node(uint16_t group, uint16_t index, bool requireCommitted) {
     for (const auto& [handle, graph] : s_graphs) {
-        if (graph.group == group && graph.nodes.count(index) != 0 &&
+        if (graph.group == group && graph.nodes.contains(index) &&
             (!requireCommitted || graph.committed))
         {
             return &graph;
@@ -287,7 +280,7 @@ const GraphRecord* graph_for_node(uint16_t group, uint16_t index, bool requireCo
 
 const GraphRecord* graph_for_edge(uint16_t group, uint16_t index, bool requireCommitted) {
     for (const auto& [handle, graph] : s_graphs) {
-        if (graph.group == group && graph.edges.count(index) != 0 &&
+        if (graph.group == group && graph.edges.contains(index) &&
             (!requireCommitted || graph.committed))
         {
             return &graph;
@@ -429,7 +422,7 @@ bool node_resolves(const ResourceInfo& resource, const FlowNodeData& node) {
                 messageIndex < resource.entryCount :
                 customMessage != s_messages.end() &&
                     customMessage->second->group == resource.group &&
-                    customMessage->second->variants.count(active_language()) != 0;
+                    customMessage->second->variants.contains(active_language());
         return messageValid && target_in_resource(resource, read_bits<uint16_t>(node.bytes + 4));
     }
     case 2: {
@@ -1230,7 +1223,9 @@ ModResult register_query(ModContext* context, const char* debugName, FlowQueryFn
         *outId = 0;
     }
     auto* mod = mod_from_context(context);
-    if (mod == nullptr || !flow::valid_debug_name(debugName) || fn == nullptr || outId == nullptr) {
+    if (mod == nullptr || !utils::is_valid_name(debugName, flow::kDebugNameMax) || fn == nullptr ||
+        outId == nullptr)
+    {
         return MOD_INVALID_ARGUMENT;
     }
     uint16_t id = 0;
@@ -1254,7 +1249,9 @@ ModResult register_event(ModContext* context, const char* debugName, FlowEventFn
         *outId = 0;
     }
     auto* mod = mod_from_context(context);
-    if (mod == nullptr || !flow::valid_debug_name(debugName) || fn == nullptr || outId == nullptr) {
+    if (mod == nullptr || !utils::is_valid_name(debugName, flow::kDebugNameMax) || fn == nullptr ||
+        outId == nullptr)
+    {
         return MOD_INVALID_ARGUMENT;
     }
     uint8_t id = 0;
@@ -1371,7 +1368,7 @@ ModResult register_message(ModContext* context, uint16_t group, const MessageVar
         if (read_bits<uint32_t>(input.entry.bytes) != 0 ||
             read_bits<uint16_t>(input.entry.bytes + 4) != 0 ||
             !flow::valid_encoded_text(input.text, input.text_size) ||
-            message->variants.count(input.language) != 0)
+            message->variants.contains(input.language))
         {
             return MOD_INVALID_ARGUMENT;
         }

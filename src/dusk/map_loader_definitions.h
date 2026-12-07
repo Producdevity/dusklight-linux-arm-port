@@ -6,18 +6,18 @@ struct RoomEntry {
     u8 roomNo;
     std::vector<s16> roomPoints = {};
 
-    RoomEntry() : roomNo(0) {}
-    RoomEntry(const RoomEntry& other) = default;
+    constexpr RoomEntry() : roomNo(0) {}
+    constexpr RoomEntry(const RoomEntry& other) = default;
 
     template <int N>
-    RoomEntry(const u8 roomNo, const s16 (&points)[N]) :
+    constexpr RoomEntry(const u8 roomNo, const s16 (&points)[N]) :
         roomNo(roomNo) {
         for (int i = 0; i < N; i++) {
             roomPoints.push_back(points[i]);
         }
     }
 
-    RoomEntry(const u8 roomNo) :
+    constexpr RoomEntry(const u8 roomNo) :
         roomNo(roomNo) {
         roomPoints.push_back(0);
     }
@@ -28,11 +28,11 @@ struct MapEntry {
     const char* mapFile;
     std::vector<RoomEntry> mapRooms = {};
 
-    MapEntry() : mapName(nullptr), mapFile(nullptr) {}
-    MapEntry(const MapEntry& other) = default;
+    constexpr MapEntry() : mapName(nullptr), mapFile(nullptr) {}
+    constexpr MapEntry(const MapEntry& other) = default;
 
     template <int N>
-    MapEntry(const char* mapName, const char* mapFile, const RoomEntry (&rooms)[N], const char*) : mapName(mapName),
+    constexpr MapEntry(const char* mapName, const char* mapFile, const RoomEntry (&rooms)[N], const char*) : mapName(mapName),
         mapFile(mapFile) {
         for (int i = 0; i < N; i++) {
             mapRooms.push_back(rooms[i]);
@@ -40,14 +40,14 @@ struct MapEntry {
     }
 
     template <int N>
-    MapEntry(const char* mapName, const char* mapFile, const RoomEntry (&rooms)[N]) :
+    constexpr MapEntry(const char* mapName, const char* mapFile, const RoomEntry (&rooms)[N]) :
     mapName(mapName), mapFile(mapFile) {
         for (int i = 0; i < N; i++) {
             mapRooms.push_back(rooms[i]);
         }
     }
 
-    MapEntry(const char* mapName, const char* mapFile) : mapName(mapName),
+    constexpr MapEntry(const char* mapName, const char* mapFile) : mapName(mapName),
                 mapFile(mapFile) {}
 };
 
@@ -56,7 +56,7 @@ struct RegionEntry {
     std::vector<MapEntry> maps = {};
 
     template <int N>
-    RegionEntry(const char* regionName, const MapEntry (&maps)[N]) : regionName(regionName) {
+    constexpr RegionEntry(const char* regionName, const MapEntry (&maps)[N]) : regionName(regionName) {
         for (int i = 0; i < N; i++) {
             this->maps.push_back(maps[i]);
         }

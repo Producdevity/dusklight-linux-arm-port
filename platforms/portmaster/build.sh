@@ -43,9 +43,20 @@ if [ ! -f "$root/build/sdl3-install/lib/libSDL3.so.0" ]; then
            -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_STATIC=OFF -DSDL_SHARED=ON >/dev/null \
       && cmake --build build/sdl3-build && cmake --install build/sdl3-build >/dev/null"
 fi
+# Dawn stays linked but is never initialised (Starlet draws); its backends are off.
+llvm_lib=/usr/lib/llvm-19/lib
 run "cmake -S . -B build/$name -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_SHARED_LIBS=OFF \
        -DDUSK_ENABLE_CODE_MODS=ON -DCMAKE_C_COMPILER=clang-19 -DCMAKE_CXX_COMPILER=clang++-19 \
+       -DCMAKE_CXX_FLAGS='-stdlib=libc++ -fexperimental-library' -DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ \
+       -DCMAKE_CXX_STANDARD_LIBRARIES='$llvm_lib/libc++.a $llvm_lib/libc++experimental.a $llvm_lib/libc++abi.a' \
        -DCMAKE_LINKER_TYPE=LLD -DAURORA_SDL3_PROVIDER=system -DCMAKE_PREFIX_PATH=/work/$repo/build/sdl3-install \
+       -DAURORA_DAWN_PROVIDER=vendor -DAURORA_DAWN_LINKAGE=static -DDAWN_ENABLE_VULKAN=OFF \
+       -DDAWN_ENABLE_DESKTOP_GL=OFF -DDAWN_ENABLE_OPENGLES=OFF -DDAWN_ENABLE_NULL=ON -DDAWN_USE_X11=OFF \
+       -DBOREALIS_HTTP_BACKEND=none \
+       -DAURORA_STARLET_DIR=/work/$repo/extern/aurora/extern/starlet \
+       -DSTARLET_OVERLAY_DIR=/work/$repo/extern/aurora/extern/sbc-port-overlay \
        ${profile[*]} >/dev/null \
      && cmake --build build/$name --target dusklight-ship --parallel ${JOBS:-5}"
+run "readelf -lW build/$name/dusklight.ship | awk '/PHDR/ { exit \$2 != \$3 }'" \
+    || { echo "dusklight.ship: PT_PHDR offset differs from its address" >&2; exit 1; }
 echo "$root/build/$name/dusklight.ship"
