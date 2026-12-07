@@ -48,4 +48,6 @@ run "cmake -S . -B build/$name -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUIL
        -DCMAKE_LINKER_TYPE=LLD -DAURORA_SDL3_PROVIDER=system -DCMAKE_PREFIX_PATH=/work/$repo/build/sdl3-install \
        ${profile[*]} >/dev/null \
      && cmake --build build/$name --target dusklight-ship --parallel ${JOBS:-5}"
+run "readelf -lW build/$name/dusklight.ship | awk '/PHDR/ { exit \$2 != \$3 }'" \
+    || { echo "dusklight.ship: PT_PHDR offset differs from its address" >&2; exit 1; }
 echo "$root/build/$name/dusklight.ship"
