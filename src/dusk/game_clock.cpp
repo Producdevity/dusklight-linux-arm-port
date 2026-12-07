@@ -87,7 +87,8 @@ const FrameTiming& advance() {
     const float timeScale = aurora::time::scale();
     const bool interpolating =
         getSettings().game.enableFrameInterpolation.getValue() != FrameInterpMode::Off;
-    const bool separatePresentation = interpolating || timeScale != 1.0f;
+    const bool fullSpeedClock = getSettings().video.decoupleSimFromRender.getValue();
+    const bool separatePresentation = interpolating || timeScale != 1.0f || fullSpeedClock;
     out.interpolating = interpolating;
     out.separatePresentation = separatePresentation;
 
