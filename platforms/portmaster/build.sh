@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds dusklight.ship for aarch64 Linux handhelds in Docker.
-#   build.sh [--pgo-generate | --pgo-use FILE.profdata] BUILD_NAME
+#   build.sh [--bench] [--pgo-generate | --pgo-use FILE.profdata] BUILD_NAME
+# --bench builds the AB_* bench tools (sampler, frame capture) for device A/B runs; never for release.
 # The build goes to build/BUILD_NAME. The SDL3 headers come from bmdhacks/SDL at $SDL_COMMIT,
 # built once into build/sdl3-install; the package ships PortMaster's binary of it (package.sh).
 # The parent of the repository is also mounted at its host path: a submodule that is a git
@@ -13,15 +14,20 @@ SDL_COMMIT=6057d79ba
 IMAGE=dusklight-portmaster:bullseye
 
 profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=)
-case "${1:-}" in
-    --pgo-generate) profile=(-DDUSK_PROFILE_GENERATE=ON -DDUSK_PROFILE_USE=); shift ;;
-    --pgo-use)
-        [ -f "${2:-}" ] || { echo "--pgo-use needs a .profdata file" >&2; exit 2; }
-        mkdir -p "$(dirname "$0")/../../build"
-        cp "$2" "$(dirname "$0")/../../build/pgo.profdata"
-        profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=/work/REPO/build/pgo.profdata); shift 2 ;;
-esac
-name=${1:?usage: build.sh [--pgo-generate | --pgo-use FILE.profdata] BUILD_NAME}
+bench=OFF
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --bench) bench=ON; shift ;;
+        --pgo-generate) profile=(-DDUSK_PROFILE_GENERATE=ON -DDUSK_PROFILE_USE=); shift ;;
+        --pgo-use)
+            [ -f "${2:-}" ] || { echo "--pgo-use needs a .profdata file" >&2; exit 2; }
+            mkdir -p "$(dirname "$0")/../../build"
+            cp "$2" "$(dirname "$0")/../../build/pgo.profdata"
+            profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=/work/REPO/build/pgo.profdata); shift 2 ;;
+        *) break ;;
+    esac
+done
+name=${1:?usage: build.sh [--bench] [--pgo-generate | --pgo-use FILE.profdata] BUILD_NAME}
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 repo=$(basename "$root")
@@ -55,6 +61,7 @@ run "cmake -S . -B build/$name -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUIL
        -DBOREALIS_HTTP_BACKEND=none \
        -DAURORA_STARLET_DIR=/work/$repo/extern/aurora/extern/starlet \
        -DSTARLET_OVERLAY_DIR=/work/$repo/extern/aurora/extern/sbc-port-overlay \
+       -DAURORA_STARLET_BENCH=$bench \
        ${profile[*]} >/dev/null \
      && cmake --build build/$name --target dusklight-ship --parallel ${JOBS:-5}"
 run "readelf -lW build/$name/dusklight.ship | awk '/PHDR/ { exit \$2 != \$3 }'" \
