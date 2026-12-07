@@ -61,6 +61,7 @@ extern "C" void aurora_bench_demo(int mode, unsigned frame);
 #include "dusk/iso_validate.hpp"
 #include "dusk/logging.h"
 #include "dusk/main.h"
+#include "dusk/map_loader_definitions.h"
 #include "dusk/mod_loader.hpp"
 #include "dusk/mods/svc/window.hpp"
 #include "dusk/mouse.h"
@@ -394,6 +395,18 @@ void main01(void) {
     dusk::ui::shutdown();
 }
 
+// Not every stage has a room 0 (F_SP104 has only room 1): take the warp menu's first room.
+static s8 DefaultStageRoom(const std::string& stage) {
+    for (const auto& region : gameRegions) {
+        for (const auto& map : region.maps) {
+            if (stage == map.mapFile && !map.mapRooms.empty()) {
+                return map.mapRooms.front().roomNo;
+            }
+        }
+    }
+    return 0;
+}
+
 static bool IsBackendAvailable(AuroraBackend backend) {
     if (backend == BACKEND_AUTO) {
         return true;
@@ -614,7 +627,7 @@ int game_main(int argc, char* argv[]) {
 
             std::getline(ss,token,',');
             std::string stageName = token;
-            s8 room = 0;
+            s8 room = DefaultStageRoom(stageName);
             s16 point = 0;
             s8 layer = -1;
             if (std::getline(ss,token,',')) {
