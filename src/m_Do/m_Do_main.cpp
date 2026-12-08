@@ -506,6 +506,23 @@ static constexpr PADDefaultMapping defaultPadMapping = {
     },
 };
 
+#if DUSK_NINTENDO_FACE_BUTTONS
+// Handheld built-in controllers report the standard type and print the Nintendo layout.
+static constexpr PADDefaultMapping nintendoFacePadMapping = [] {
+    PADDefaultMapping mapping = defaultPadMapping;
+    for (auto& button : mapping.buttons) {
+        switch (button.padButton) {
+        case PAD_BUTTON_A: button.nativeButton = SDL_GAMEPAD_BUTTON_EAST; break;
+        case PAD_BUTTON_B: button.nativeButton = SDL_GAMEPAD_BUTTON_SOUTH; break;
+        case PAD_BUTTON_X: button.nativeButton = SDL_GAMEPAD_BUTTON_NORTH; break;
+        case PAD_BUTTON_Y: button.nativeButton = SDL_GAMEPAD_BUTTON_WEST; break;
+        default: break;
+        }
+    }
+    return mapping;
+}();
+#endif
+
 static bool mainCalled = false;
 
 static u8 selectedLanguage;
@@ -694,6 +711,9 @@ int game_main(int argc, char* argv[]) {
     borealis::crash::install();
     // TODO: How to handle this?
     // PADSetDefaultMapping(&defaultPadMapping, PAD_TYPE_STANDARD);
+#if DUSK_NINTENDO_FACE_BUTTONS
+    PADSetDefaultMapping(&nintendoFacePadMapping, PAD_TYPE_STANDARD);
+#endif
 
     {
         const auto mappingsPath = dusk::ConfigPath / "gamecontrollerdb.txt";

@@ -52,7 +52,7 @@ fi
 # Dawn stays linked but is never initialised (Starlet draws); its backends are off.
 llvm_lib=/usr/lib/llvm-19/lib
 run "cmake -S . -B build/$name -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_SHARED_LIBS=OFF \
-       -DDUSK_ENABLE_CODE_MODS=ON -DCMAKE_C_COMPILER=clang-19 -DCMAKE_CXX_COMPILER=clang++-19 \
+       -DDUSK_ENABLE_CODE_MODS=ON -DDUSK_NINTENDO_FACE_BUTTONS=ON -DCMAKE_C_COMPILER=clang-19 -DCMAKE_CXX_COMPILER=clang++-19 \
        -DCMAKE_CXX_FLAGS='-stdlib=libc++ -fexperimental-library' -DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ \
        -DCMAKE_CXX_STANDARD_LIBRARIES='$llvm_lib/libc++.a $llvm_lib/libc++experimental.a $llvm_lib/libc++abi.a' \
        -DCMAKE_LINKER_TYPE=LLD -DAURORA_SDL3_PROVIDER=system -DCMAKE_PREFIX_PATH=/work/$repo/build/sdl3-install \

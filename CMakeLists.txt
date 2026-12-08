@@ -93,6 +93,7 @@ option(DUSK_PACKAGE_INSTALL "Install Dusklight with a Linux-native file structur
 option(DUSK_GFX_DEBUG_GROUPS "Report debug groups to the native graphics API" ${DUSK_GFX_DEBUG_GROUPS_DEFAULT})
 option(DUSK_ENABLE_CODE_MODS "Enable code mods" ON)
 option(DUSK_ENABLE_OPUS "Enable loading Opus audio files for mods" OFF)
+option(DUSK_NINTENDO_FACE_BUTTONS "Map A, B, X and Y of standard gamepads to the Nintendo-printed buttons" OFF)
 
 
 set(DUSK_HAS_FUNCHOOK OFF)
@@ -294,6 +295,9 @@ endif ()
 
 if (DUSK_ENABLE_CODE_MODS)
     list(APPEND GAME_COMPILE_DEFS DUSK_CODE_MODS=1)
+endif ()
+if (DUSK_NINTENDO_FACE_BUTTONS)
+    list(APPEND GAME_COMPILE_DEFS DUSK_NINTENDO_FACE_BUTTONS=1)
 endif ()
 list(APPEND GAME_COMPILE_DEFS
         DUSK_HAS_FUNCHOOK=$<BOOL:${DUSK_HAS_FUNCHOOK}>
