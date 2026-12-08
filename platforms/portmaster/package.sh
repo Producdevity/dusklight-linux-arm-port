@@ -1,13 +1,6 @@
 #!/bin/bash
-# Builds the PortMaster port folder and an installable dusklight-starlet.zip from a build
-# directory of platforms/portmaster/build.sh.
-#
-# The game loads libSDL3.so.0 from libs.aarch64: the SDL3 build of PortMaster-MV-New's Dusklight
-# port, whose "sdl2" drivers pass video, audio and input to the firmware's SDL2.
-# SDL3_SHIM=FILE names a copy of that library, or PORTMASTER_MV_DIR a PortMaster-MV-New checkout
-# that has commit $SHIM_COMMIT. The library's SHA-256 must match $SHIM_SHA256.
-# CATALOGUE_DIR=DIR adds cover.png and screenshot.png from DIR.
-# Usage: [SDL3_SHIM=FILE | PORTMASTER_MV_DIR=DIR] platforms/portmaster/package.sh BUILD_DIR OUTPUT_DIR
+# [SDL3_SHIM=FILE | PORTMASTER_MV_DIR=DIR] [CATALOGUE_DIR=DIR] package.sh BUILD_DIR OUTPUT_DIR
+# libSDL3.so.0 is PortMaster-MV-New's SDL3-on-SDL2 build, checked by SHA-256.
 set -euo pipefail
 
 SHIM_COMMIT=81edfadc97ef2620ca0dd7a8fe25cd1d2172be60
@@ -71,7 +64,6 @@ case "$profile" in
     instrumented) build_kind="instrumented for PGO training" ;;
     *) build_kind="no PGO" ;;
 esac
-# The launcher prints this, so a log names the package even when the game never ran.
 echo "$version (Aurora $(git -C "$aurora" rev-parse --short=7 HEAD), Starlet $(git -C "$aurora/extern/starlet" rev-parse --short=7 HEAD), sbc-port-overlay $(git -C "$aurora/extern/sbc-port-overlay" rev-parse --short=7 HEAD), $build_kind)" \
     > "$port/$name/VERSION"
 
@@ -109,8 +101,7 @@ for image in cover.png screenshot.png; do
     fi
 done
 
-# PortMaster's release zips keep the launcher at the root and the catalogue files in the port
-# folder, with the README renamed after the port.
+# PortMaster's zip layout: launcher at the root, catalogue files and README in the port folder.
 zip_root="$stage/zip"
 mkdir "$zip_root"
 cp "$port/$launcher" "$zip_root/"

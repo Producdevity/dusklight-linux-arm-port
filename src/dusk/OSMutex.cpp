@@ -22,8 +22,7 @@ struct PCMutexData {
     std::recursive_mutex nativeMutex;
 };
 
-// Lazy-initialized to avoid DLL static init crashes. Never destroyed: game threads can still hold
-// or wait on these entries when the process exits.
+// Lazy-initialized to avoid DLL static init crashes. Leaked: threads may still use it at exit.
 static std::mutex& GetMutexMapMutex() {
     static auto* mtx = new std::mutex;
     return *mtx;
@@ -52,7 +51,7 @@ struct PCCondData {
     std::condition_variable_any cv;
 };
 
-// Lazy-initialized to avoid DLL static init crashes. Never destroyed, like the mutex table.
+// Lazy-initialized to avoid DLL static init crashes. Leaked: threads may still use it at exit.
 static std::mutex& GetCondMapMutex() {
     static auto* mtx = new std::mutex;
     return *mtx;

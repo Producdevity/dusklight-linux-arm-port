@@ -1,6 +1,4 @@
-# Build environment: AArch64 Debian 11 (glibc 2.31, the oldest the supported firmware ships) with
-# Clang 19 and LLVM's C++ library, which the build links statically (Bullseye's libstdc++ 10 lacks
-# C++20 pieces Aurora and Dusklight use), plus the profile runtime and llvm-profdata for PGO.
+# glibc 2.31 is the oldest the firmware ships; libc++ is linked statically for C++20.
 FROM --platform=linux/arm64 debian:bullseye
 RUN printf '%s\n' 'deb http://archive.debian.org/debian bullseye main' \
       'deb http://archive.debian.org/debian-security bullseye-security main' > /etc/apt/sources.list \

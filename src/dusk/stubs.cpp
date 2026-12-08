@@ -60,8 +60,7 @@ struct PCMessageQueueData {
     std::condition_variable cvReceive;  // Notified when a message arrives
 };
 
-// Lazy-initialized to avoid DLL static init crashes. Never destroyed: game threads can still be
-// blocked on these entries when the process exits.
+// Lazy-initialized to avoid DLL static init crashes. Leaked: threads may still block on it at exit.
 static std::mutex& GetMsgQueueMapMutex() {
     static auto* mtx = new std::mutex;
     return *mtx;
@@ -85,7 +84,7 @@ static PCMessageQueueData& GetMsgQueueData(OSMessageQueue* mq) {
 static void WakeMsgQueueWaiters() {
     std::lock_guard<std::mutex> lock(GetMsgQueueMapMutex());
     for (auto& [_, value] : GetMsgQueueMap()) {
-        // Taking the queue lock orders the shutdown flag before any waiter's predicate check.
+        // Orders the shutdown flag before any waiter's predicate check.
         { std::lock_guard<std::mutex> queueLock(value->mtx); }
         value->cvReceive.notify_all();
         value->cvSend.notify_all();

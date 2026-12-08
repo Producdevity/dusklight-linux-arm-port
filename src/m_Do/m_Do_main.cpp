@@ -38,7 +38,6 @@
 #include <chrono>
 #include <cstring>
 
-// A/B bench hooks in Aurora (lib/starlet_bench.cpp).
 extern "C" void aurora_bench_frame();
 extern "C" void aurora_bench_sim_tick();
 extern "C" void aurora_bench_demo(int mode, unsigned frame);
@@ -297,7 +296,7 @@ void main01(void) {
             if (timing.numSimTicks > 0) {
                 dusk::interp::begin_frame(0.0f);
                 for (int i = 0; i < timing.numSimTicks; ++i) {
-                    // When a capture is pending, it has to be painted before the next sim tick.
+                    // A pending capture must be painted before the next sim tick.
                     if (dMw_isCapturePending()) {
                         break;
                     }
@@ -347,7 +346,7 @@ void main01(void) {
         aurora_end_frame();
         aurora_bench_frame();
         {
-            // A/B measurement: presented frames per 5 s, identical in both renderers' builds.
+            // A/B bench: presented frames per 5 s.
             static auto abStart = std::chrono::steady_clock::now();
             static unsigned abFrames = 0;
             ++abFrames;
@@ -395,7 +394,7 @@ void main01(void) {
     dusk::ui::shutdown();
 }
 
-// Not every stage has a room 0 (F_SP104 has only room 1): take the warp menu's first room.
+// F_SP104 has no room 0: use the warp menu's first room.
 static s8 DefaultStageRoom(const std::string& stage) {
     for (const auto& region : gameRegions) {
         for (const auto& map : region.maps) {
@@ -507,7 +506,7 @@ static constexpr PADDefaultMapping defaultPadMapping = {
 };
 
 #if DUSK_NINTENDO_FACE_BUTTONS
-// Handheld built-in controllers report the standard type and print the Nintendo layout.
+// Handhelds report the standard pad type but print the Nintendo layout.
 static constexpr PADDefaultMapping nintendoFacePadMapping = [] {
     PADDefaultMapping mapping = defaultPadMapping;
     for (auto& button : mapping.buttons) {

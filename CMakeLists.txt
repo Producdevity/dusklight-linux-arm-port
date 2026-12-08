@@ -764,9 +764,7 @@ endforeach ()
 
 install_bundled_mods()
 
-# Profile-guided optimization: DUSK_PROFILE_GENERATE builds the instrumented binary,
-# DUSK_PROFILE_USE=FILE.profdata the optimized one. The flags go to the game, Aurora, borealis,
-# Starlet and the overlay, not to fetched dependencies or mods.
+# PGO covers the game, Aurora, borealis, Starlet and the overlay; not fetched dependencies or mods.
 option(DUSK_PROFILE_GENERATE "Build an instrumented binary for profile-guided optimization" OFF)
 set(DUSK_PROFILE_USE "" CACHE FILEPATH "Merged .profdata to optimize with")
 if (DUSK_PROFILE_GENERATE AND DUSK_PROFILE_USE)
