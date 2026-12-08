@@ -19,6 +19,8 @@ The port installs next to PortMaster's Dusklight (folder `dusklight`) and does n
 
 On the first launch the port copies the memory card saves of PortMaster's Dusklight, if present.
 Saves, settings and shader caches live in `dusklight-starlet/runtime/TwilitRealm/Dusklight/`.
+The first launch after an install or update builds the game's shaders behind a progress bar, which
+takes under a minute.
 
 ## Controls
 

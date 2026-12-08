@@ -40,8 +40,7 @@ echo "Disc: ${discs[0]}"
 # Settings, saves and shader caches stay inside the port folder (SDL pref path TwilitRealm/Dusklight).
 export XDG_DATA_HOME="$GAMEDIR/runtime"
 user_dir="$XDG_DATA_HOME/TwilitRealm/Dusklight"
-cache="$user_dir/starlet"
-mkdir -p "$cache" conf
+mkdir -p "$user_dir" conf
 [ -f "$user_dir/config.json" ] || cp config.json.default "$user_dir/config.json"
 # First launch: copy the memory cards of an installed PortMaster Dusklight; the originals stay.
 if ! compgen -G "$user_dir/*/Card A" > /dev/null; then
@@ -53,18 +52,14 @@ if ! compgen -G "$user_dir/*/Card A" > /dev/null; then
     cp -R "$card" "$user_dir/$region/"
   done
 fi
-# A new binary may build different shaders: drop the compiled ones, keep the program list.
-if [ -f "$XDG_DATA_HOME/.binary-stamp" ] && [ "dusklight.${DEVICE_ARCH}" -nt "$XDG_DATA_HOME/.binary-stamp" ]; then
-  echo "New build: clearing the shader caches."
-  find "$cache" -mindepth 1 -maxdepth 1 ! -name programs.list -exec rm -rf {} +
-  rm -f "$user_dir"/pipeline_cache.db* "$user_dir"/program_binary_cache.db*
-fi
-touch "$XDG_DATA_HOME/.binary-stamp"
-# The packaged list names the shaders to build before they are first drawn; the game adds to it.
-[ -f "$cache/programs.list" ] || cp programs.list "$cache/programs.list"
 # The overlay menu opens with Menu (Guide); its settings are saved in conf/overlay.ini.
 [ -f conf/overlay.ini ] || cp overlay.default.ini conf/overlay.ini
 
+# A GO-Super Gamepad mapping without rightstick leaves FN unmapped; SDL uses the last mapping given.
+if grep ',GO-Super Gamepad,' <<< "$sdl_controllerconfig" | grep -qv 'rightstick:'; then
+  pm_pad=$(grep -m1 ',GO-Super Gamepad,' "$controlfolder/gamecontrollerdb.txt")
+  [ -n "$pm_pad" ] && sdl_controllerconfig="$sdl_controllerconfig"$'\n'"$pm_pad"
+fi
 export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 export LD_LIBRARY_PATH="$GAMEDIR/libs.${DEVICE_ARCH}:$LD_LIBRARY_PATH"
 # The bundled SDL3 passes video, audio and input to the firmware's SDL2 through its "sdl2" driver.
