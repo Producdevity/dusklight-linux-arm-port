@@ -22,8 +22,10 @@ while [ $# -gt 0 ]; do
         --pgo-use)
             [ -f "${2:-}" ] || { echo "--pgo-use needs a .profdata file" >&2; exit 2; }
             mkdir -p "$(dirname "$0")/../../build"
-            cp "$2" "$(dirname "$0")/../../build/pgo.profdata"
-            profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=/work/REPO/build/pgo.profdata); shift 2 ;;
+            # Ninja does not track the profile's content: a path per profile makes a new one rebuild everything.
+            profdata=pgo-$(shasum -a 256 "$2" | cut -c1-12).profdata
+            cp "$2" "$(dirname "$0")/../../build/$profdata"
+            profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=/work/REPO/build/$profdata); shift 2 ;;
         *) break ;;
     esac
 done
