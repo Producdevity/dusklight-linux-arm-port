@@ -506,7 +506,7 @@ static constexpr PADDefaultMapping defaultPadMapping = {
 };
 
 #if DUSK_NINTENDO_FACE_BUTTONS
-// Handhelds report the standard pad type but print the Nintendo layout.
+// Handhelds report a standard or Xbox 360 pad but print the Nintendo layout.
 static constexpr PADDefaultMapping nintendoFacePadMapping = [] {
     PADDefaultMapping mapping = defaultPadMapping;
     for (auto& button : mapping.buttons) {
@@ -712,6 +712,7 @@ int game_main(int argc, char* argv[]) {
     // PADSetDefaultMapping(&defaultPadMapping, PAD_TYPE_STANDARD);
 #if DUSK_NINTENDO_FACE_BUTTONS
     PADSetDefaultMapping(&nintendoFacePadMapping, PAD_TYPE_STANDARD);
+    PADSetDefaultMapping(&nintendoFacePadMapping, PAD_TYPE_XBOX360);
 #endif
 
     {
