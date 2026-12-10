@@ -32,6 +32,10 @@ overlay menu: performance HUD and port options.
 `runtime/TwilitRealm/Dusklight/config.json` holds the game settings. Delete it to return to the
 defaults (`config.json.default`).
 
+To lower the GPU load, set `"game.internalResolutionScale": 0.5`. The game then draws 304x224 pixels
+instead of 608x448, so the picture is softer. The overlay menu stays sharp. Set it back to `0` for
+the full resolution. The change takes effect at the next launch.
+
 ## Reporting problems
 
 Send `dusklight-starlet/log.txt` from the launch that failed. Its first line names the package

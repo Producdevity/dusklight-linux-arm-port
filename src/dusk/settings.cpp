@@ -82,7 +82,7 @@ UserSettings g_userSettings = {
         .disableWaterRefraction {"game.disableWaterRefraction", false},
         .enableTextureReplacements {"game.enableTextureReplacements", true},
         .enableFrameInterpolation {"game.enableFrameInterpolation", FrameInterpMode::Off},
-        .internalResolutionScale {"game.internalResolutionScale", 0},
+        .internalResolutionScale {"game.internalResolutionScale", 0.0f},
         .shadowResolutionMultiplier {"game.shadowResolutionMultiplier", 1},
         .resampler {"game.resampler", Resampler::Bilinear},
         .enableMapBackground {"game.enableMapBackground", true},
@@ -234,8 +234,8 @@ UserSettings& getSettings() {
     return g_userSettings;
 }
 
-void applyInternalResolutionScale(int scale) {
-    VISetFrameBufferScale(static_cast<float>(scale));
+void applyInternalResolutionScale(float scale) {
+    VISetFrameBufferScale(scale);
 }
 
 void applyResampler(Resampler resampler) {
@@ -322,7 +322,7 @@ void registerSettings() {
     Register(g_userSettings.game.enableTextureReplacements,
         [](const bool&, const bool&) { texture_replacements::reload(); });
     Register(g_userSettings.game.internalResolutionScale,
-        [](const int& value, const int&) { applyInternalResolutionScale(value); });
+        [](const float& value, const float&) { applyInternalResolutionScale(value); });
     Register(g_userSettings.game.resampler,
         [](const Resampler& value, const Resampler&) { applyResampler(value); });
     Register(g_userSettings.game.shadowResolutionMultiplier);

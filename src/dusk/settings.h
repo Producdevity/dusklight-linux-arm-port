@@ -247,7 +247,7 @@ struct UserSettings {
         ConfigVar<bool> disableWaterRefraction;
         ConfigVar<bool> enableTextureReplacements;
         ConfigVar<FrameInterpMode> enableFrameInterpolation;
-        ConfigVar<int> internalResolutionScale;
+        ConfigVar<float> internalResolutionScale;
         ConfigVar<int> shadowResolutionMultiplier;
         ConfigVar<Resampler> resampler;
         ConfigVar<bool> enableMapBackground;
@@ -365,7 +365,7 @@ UserSettings& getSettings();
 
 void registerSettings();
 
-void applyInternalResolutionScale(int scale);
+void applyInternalResolutionScale(float scale);
 void applyResampler(Resampler resampler);
 
 inline bool isLetterboxingDisabled(bool inCutscene) {

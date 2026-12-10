@@ -12,7 +12,6 @@
     "game.enableFrameInterpolation": 0,
     "game.enableMapBackground": false,
     "game.hideTvSettingsScreen": true,
-    "game.internalResolutionScale": 0.5,
     "game.showPipelineProgress": false,
     "video.decoupleSimFromRender": true,
     "video.enableFullscreen": true,
