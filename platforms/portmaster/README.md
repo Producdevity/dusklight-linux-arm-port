@@ -1,47 +1,49 @@
-## Dusklight (Starlet)
+## Notes
 
-The Legend of Zelda: Twilight Princess on Linux ARM handhelds. This is
-[Dusklight](https://github.com/TwilitRealm/dusklight), the native port built on the
-[zeldaret/tp](https://github.com/zeldaret/tp) decompilation, with
-[bmdhacks](https://github.com/bmdhacks/dusklight)' handheld changes, drawn by Starlet, a GameCube
-and Wii graphics layer for OpenGL ES.
+Thanks to everyone who worked on [Dusklight](https://github.com/TwilitRealm/dusklight) and the
+[zeldaret/tp](https://github.com/zeldaret/tp) decompilation it is based on, and to
+[bmdhacks](https://github.com/bmdhacks/dusklight) for the changes for handhelds. The game is drawn by
+[Starlet](https://github.com/Producdevity/starlet) (GPL-3.0). `dusklight-starlet/licenses/NOTICE.txt`
+lists every component and its license.
 
-The port installs next to PortMaster's Dusklight (folder `dusklight`) and does not change it.
+This is an unofficial fan project, not affiliated with Nintendo. When you report a problem, attach
+`dusklight-starlet/log.txt` from the run where it happened.
 
-## Install
+The port needs OpenGL ES 3.1 and glibc 2.31 or newer.
 
-1. Dump your own Twilight Princess disc (GameCube or Wii) following the
-   [Dolphin guide](https://wiki.dolphin-emu.org/index.php?title=Ripping_Games). `.iso`, `.gcm` and
-   `.rvz` work.
-2. Copy the disc image to `dusklight-starlet/assets/`. If PortMaster's Dusklight is installed with
-   a disc in `dusklight/assets/`, the port uses that one.
-3. Launch **Dusklight (Starlet)** from the Ports menu.
+## Installation
 
-On the first launch the port copies the memory card saves of PortMaster's Dusklight, if present.
-Saves, settings and shader caches live in `dusklight-starlet/runtime/TwilitRealm/Dusklight/`.
-The first launch after an install or update builds the game's shaders behind a progress bar, which
-takes a minute or two.
+1. Dump your own Twilight Princess disc (GameCube or Wii) as `.iso`, `.gcm` or `.rvz`. The
+   [Dolphin guide](https://wiki.dolphin-emu.org/index.php?title=Ripping_Games) explains how.
+2. Install the port, then copy the disc image into `dusklight-starlet/assets/`. Any filename works.
+3. Start **Dusklight (Starlet)** from the Ports list. Keep the disc image: the game reads it while you
+   play. The first launch after an install or update prepares the game's shaders, which takes a minute or
+   two.
+
+The port installs next to PortMaster's Dusklight (folder `dusklight`) and doesn't change it. If
+PortMaster's Dusklight is installed, the port uses its disc image when `dusklight-starlet/assets/` has
+none, and copies its saves on the first launch.
+
+## Saves
+
+Saves and shader caches are in `dusklight-starlet/runtime/TwilitRealm/Dusklight/`. Copy the folder to back
+them up.
 
 ## Controls
 
-The game's GameCube controls, on the handheld's buttons. Start+Select quits. Menu (Guide) opens the
-overlay menu: performance HUD and port options.
+Buttons follow the Nintendo layout: A is the right face button, B the bottom, X the top and Y the left.
+Select + Start exits. Menu (Guide) opens the settings menu and performance overlay.
 
-## Settings
+## Options
 
-`runtime/TwilitRealm/Dusklight/config.json` holds the game settings. Delete it to return to the
-defaults (`config.json.default`).
+The game's settings are in `dusklight-starlet/runtime/TwilitRealm/Dusklight/config.json`. Delete the file
+to go back to the defaults.
 
 To lower the GPU load, set `"game.internalResolutionScale": 0.5`. The game then draws 304x224 pixels
-instead of 608x448, so the picture is softer. The overlay menu stays sharp. Set it back to `0` for
-the full resolution. The change takes effect at the next launch.
+instead of 608x448, so the picture is softer. The settings menu stays sharp. `0` is the full resolution. A
+change takes effect at the next launch.
 
-## Reporting problems
+## Compile
 
-Send `dusklight-starlet/log.txt` from the launch that failed. Its first line names the package
-and the device.
-
-## Licenses
-
-`dusklight-starlet/licenses/NOTICE.txt` lists every component and its license. Game data is
-user supplied and is not part of this package.
+Source and build instructions:
+[dusklight-linux-arm-port](https://github.com/Producdevity/dusklight-linux-arm-port) (GPL-3.0).

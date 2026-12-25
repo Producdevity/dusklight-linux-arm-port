@@ -1,19 +1,19 @@
 # Dusklight for Linux ARM handhelds
 
-This fork runs Dusklight on Linux ARM handhelds (muOS, KNULLI, ROCKNIX and other PortMaster
-firmware) with [Starlet](https://github.com/Producdevity/starlet), a GameCube and Wii graphics
-layer for OpenGL ES, drawing the game's GX commands. It builds on
-[bmdhacks/dusklight](https://github.com/bmdhacks/dusklight) and
-[bmdhacks/aurora](https://github.com/bmdhacks/aurora), the GLES ports behind PortMaster's
-Dusklight. The Aurora fork is [Producdevity/aurora](https://github.com/Producdevity/aurora).
+This fork of Dusklight runs on Linux ARM handhelds with [PortMaster](https://portmaster.games). It draws
+with [Starlet](https://github.com/Producdevity/starlet), a GameCube and Wii compatibility layer, and
+builds on [bmdhacks/dusklight](https://github.com/bmdhacks/dusklight) and
+[bmdhacks/aurora](https://github.com/bmdhacks/aurora), the OpenGL ES ports that PortMaster's Dusklight
+uses. The Aurora fork is [Producdevity/aurora](https://github.com/Producdevity/aurora).
 
 - Install: download `dusklight-starlet.zip` from the
-  [releases](https://github.com/Producdevity/dusklight-linux-arm-port/releases) and follow
-  [the port's README](platforms/portmaster/README.md).
-- Build: `platforms/portmaster/build.sh NAME` builds `build/NAME/dusklight.ship` in Docker;
-  `--pgo-generate` and `--pgo-use FILE.profdata` build for profile-guided optimization.
-  `platforms/portmaster/package.sh build/NAME OUT` makes the PortMaster zip.
-- License: the shipped binary links Starlet (GPL-3.0), so it is distributed under GPL-3.0;
+  [releases](https://github.com/Producdevity/dusklight-linux-arm-port/releases) and follow the
+  [package README](platforms/portmaster/README.md).
+- Build: `platforms/portmaster/build.sh NAME` builds `build/NAME/dusklight.ship` in Docker. Add
+  `--pgo-generate` or `--pgo-use FILE.profdata` for profile-guided optimization.
+- Package: `platforms/portmaster/package.sh build/NAME OUTPUT_DIR` makes the PortMaster zip. Set
+  `PORTMASTER_MV_DIR` or `SDL3_SHIM` as the script describes.
+- License: the binary contains Starlet and is distributed under GPL-3.0.
   [NOTICE.txt](platforms/portmaster/licenses/NOTICE.txt) lists every component.
 
 The rest of this README is upstream's.
