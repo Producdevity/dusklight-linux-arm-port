@@ -18,6 +18,10 @@ static daAlink_c* getPlayer() {
     return (daAlink_c*)dComIfGp_getPlayer(0);
 }
 
+static bool hasShadowCrystal() {
+    return getPlayer() != nullptr && dComIfGs_isEventBit(dSv_event_flag_c::M_077);
+}
+
 static void consumeButtons(u16 mask) {
     mDoCPd_c::getCpadInfo(PAD_1).mPressedButtonFlags &= ~mask;
     mDoCPd_c::getCpadInfo(PAD_1).mButtonFlags &= ~mask;
@@ -40,7 +44,7 @@ static const GameCombo kCombos[] = {
         PAD_TRIGGER_R,
         PAD_BUTTON_Y,
         true,
-        [] { return getPlayer() != nullptr; },
+        [] { return getSettings().game.enableQuickTransform && hasShadowCrystal(); },
         [] { getPlayer()->handleQuickTransform(); },
         PAD_BUTTON_Y,
         false,
@@ -50,7 +54,7 @@ static const GameCombo kCombos[] = {
         PAD_TRIGGER_R,
         PAD_BUTTON_X,
         false,
-        [] { return getPlayer() != nullptr; },
+        [] { return getSettings().game.sunsSong && hasShadowCrystal() && getPlayer()->checkWolf(); },
         [] { getPlayer()->handleWolfHowl(); },
         PAD_BUTTON_X,
         false,
