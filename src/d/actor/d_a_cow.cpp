@@ -2849,7 +2849,7 @@ void daCow_c::action() {
         (this->*mProcess)();
     }
 
-    sVar2 = speedF * (sVar2 - mSavedAngle.y) * 0.2f;
+    sVar2 = (s16)(int)(speedF * (sVar2 - mSavedAngle.y) * 0.2f);
 
     CLAMP(sVar2, -0x1000, 0x1000);
 

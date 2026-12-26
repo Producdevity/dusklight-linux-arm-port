@@ -3513,7 +3513,7 @@ void daB_DR_c::action() {
         }
         field_0x74e = 0;
     } else {
-        s16 temp_r28 = -3.0f * (current.angle.y - shape_angle.y);
+        s16 temp_r28 = (s16)(int)(-3.0f * (current.angle.y - shape_angle.y));
         if (abs(temp_r28) < 0x2000) {
             field_0x74e = temp_r28;
         }

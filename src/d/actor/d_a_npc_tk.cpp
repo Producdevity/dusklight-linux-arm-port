@@ -335,7 +335,7 @@ void daNPC_TK_c::executeFly() {
     case 0:
         field_0x694 = 1;
         field_0x6b0 = (u8)(cM_rndF(100.0f) + 100.0f);
-        field_0x6b4 = (u8)(cM_rndF(200.0f) + 500.0f);
+        field_0x6b4 = (u8)(int)(cM_rndF(200.0f) + 500.0f);
         setBck(6, 2, 3.0f, 1.0f);
         field_0x69c = l_HIO.field_0x30;
         field_0x698 = 0;
@@ -357,7 +357,7 @@ void daNPC_TK_c::executeFly() {
             }
         }
         if (field_0x6b4 == 0) {
-            field_0x6b4 = (u8)(cM_rndF(200.0f) + 500.0f);
+            field_0x6b4 = (u8)(int)(cM_rndF(200.0f) + 500.0f);
             field_0x698 = (field_0x698 + 1) & 1;
         }
 
@@ -730,7 +730,7 @@ void daNPC_TK_c::executeHandOn() {
     switch (field_0x694) {
     case 0:
         setBck(12, 2, 3.0f, 1.0f);
-        field_0x6b0 = (u8)(cM_rndF(200.0f) + 100.0f);
+        field_0x6b0 = (u8)(int)(cM_rndF(200.0f) + 100.0f);
         field_0x694 = 1;
     case 1:
         cLib_chaseAngleS(&field_0x6a0, field_0x6a4, 0x400);
@@ -1483,7 +1483,7 @@ void daNPC_TK_c::executeStayHanjo() {
     case 2: {
         setBck(0xc, 2, 10.0f, 1.0f);
 
-        field_0x6b0 = (u8)(cM_rndF(200.0f) + 100.0f);
+        field_0x6b0 = (u8)(int)(cM_rndF(200.0f) + 100.0f);
         field_0x694 = 3;
     }
     case 3: {
