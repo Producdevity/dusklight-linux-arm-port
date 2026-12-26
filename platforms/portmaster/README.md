@@ -42,7 +42,6 @@ The settings menu has a Game page. Everything on it is off by default:
 - **Invert camera X** and **Invert camera Y**: the right stick moves the camera the other way. Invert
   camera Y only works with Free camera on.
 - **Invert aiming Y**: the left stick aims the other way up and down in first person.
-- **Hold B for instant text**: holding B shows and skips messages at once.
 - **Faster climbing**: climb ladders and vines faster.
 - **Hold to mash**: hold the button instead of pressing it again and again.
 - **Quick transform**: R2 and Y change between human and wolf, once Midna can do it.

@@ -37,9 +37,9 @@ struct Toggle {
     std::atomic<int> pending{no_change};
 };
 
-std::array<Toggle, 8>& toggles() {
+std::array<Toggle, 7>& toggles() {
     auto& game = getSettings().game;
-    static std::array<Toggle, 8> list{{
+    static std::array<Toggle, 7> list{{
         {"free_camera", "Free camera", "Right stick moves the camera freely; up at rest opens first person",
             game.freeCamera},
         {"camera_invert_x", "Invert camera X", "Right stick left/right turns the camera the other way",
@@ -49,8 +49,6 @@ std::array<Toggle, 8>& toggles() {
             game.invertCameraYAxis},
         {"aim_invert_y", "Invert aiming Y", "Left stick up/down aims the other way in first-person views",
             game.invertFirstPersonYAxis},
-        {"instant_text", "Hold B for instant text", "Holding B shows and skips messages at once",
-            game.instantText},
         {"fast_climbing", "Faster climbing", "Quicker climbing on ladders and vines", game.fastClimbing},
         {"hold_to_mash", "Hold to mash", "Hold the button instead of pressing it again and again",
             game.holdToMash},
