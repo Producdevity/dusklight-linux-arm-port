@@ -90,8 +90,7 @@ cp "$deps/rmlui-src/LICENSE.txt" "$licenses/LICENSE.rmlui.txt"
 cp "$deps/tracy-src/LICENSE" "$licenses/LICENSE.tracy.txt"
 cp "$deps/xxhash-src/LICENSE" "$licenses/LICENSE.xxhash.txt"
 cp "$deps/zstd-src/LICENSE" "$licenses/LICENSE.zstd.txt"
-cp "$here/licenses/LICENSE.SDL.txt" "$here/licenses/LICENSE.libc++.txt" "$licenses/"
-cp "$here/licenses/NOTICE.txt" "$licenses/"
+cp "$here/licenses/"* "$licenses/"
 
 for image in cover.png screenshot.png; do
     if [ -n "${CATALOGUE_DIR:-}" ] && [ -f "$CATALOGUE_DIR/$image" ]; then

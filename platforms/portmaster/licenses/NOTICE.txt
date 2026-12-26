@@ -19,4 +19,7 @@ the submodules it pins.
 libs.aarch64/libSDL3.so.0 is the SDL3 build of the PortMaster Dusklight port
 (https://github.com/bmdhacks/SDL), zlib license: LICENSE.SDL.txt.
 
+res/ contains the fonts Alegreya SC, Fira Sans, Fira Sans Condensed, Inter and Noto Mono, SIL Open Font
+License 1.1: LICENSE.fonts-OFL.txt; and Material Symbols, Apache-2.0: LICENSE.MaterialSymbols.txt.
+
 Game data is user supplied and is not covered by these licenses.
