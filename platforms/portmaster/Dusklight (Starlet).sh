@@ -65,6 +65,7 @@ export SDL_VIDEODRIVER=sdl2
 export AURORA_RENDERER=starlet
 
 $ESUDO chmod +x "$GAMEDIR/dusklight.${DEVICE_ARCH}"
+export HOTKEY="${HOTKEY:-back}"
 $GPTOKEYB "dusklight.${DEVICE_ARCH}" &
 pm_platform_helper "$GAMEDIR/dusklight.${DEVICE_ARCH}"
 # Without --backend a broken config.json picks Vulkan.
