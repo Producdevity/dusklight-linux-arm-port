@@ -65,6 +65,7 @@ extern "C" void aurora_bench_demo(int mode, unsigned frame);
 #include "dusk/mods/svc/window.hpp"
 #include "dusk/mouse.h"
 #include "dusk/os.h"
+#include "dusk/overlay_settings.hpp"
 #include "dusk/presentation.hpp"
 #include "dusk/settings.h"
 #include "dusk/speedrun.h"
@@ -290,6 +291,7 @@ void main01(void) {
         mDoGph_gInf_c::updateRenderSize();
 
         dusk::ui::update();
+        dusk::overlay_settings::apply();
 
         const auto timing = dusk::game_clock::advance();
         if (timing.separatePresentation) {
@@ -770,6 +772,8 @@ int game_main(int argc, char* argv[]) {
         config.allowTextureDumps = false;
         auroraInfo = aurora_initialize(argc, argv, &config);
     }
+
+    dusk::overlay_settings::add_options();
 
     dusk::presentation::update_frame_rate_preference();
 

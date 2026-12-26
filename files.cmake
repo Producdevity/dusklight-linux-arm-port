@@ -1555,6 +1555,8 @@ set(DUSK_FILES
         src/dusk/mods/svc/stage.cpp
         src/dusk/mods/svc/stage.hpp
         src/dusk/mouse.cpp
+        src/dusk/overlay_settings.cpp
+        src/dusk/overlay_settings.hpp
         src/dusk/presentation.cpp
         src/dusk/presentation.hpp
         src/dusk/scope_guard.hpp

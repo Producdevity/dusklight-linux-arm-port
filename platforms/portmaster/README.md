@@ -36,7 +36,18 @@ Select + Start exits. Menu (Guide) opens the settings menu and performance overl
 
 ## Options
 
-The game's settings are in `dusklight-starlet/runtime/TwilitRealm/Dusklight/config.json`. Delete the file
+The settings menu has a Game page. Everything on it is off by default:
+
+- **Free camera**: the right stick moves the camera freely. Up at rest still opens first person.
+- **Invert camera X** and **Invert camera Y**: the right stick moves the camera the other way. Invert
+  camera Y only works with Free camera on.
+- **Invert aiming Y**: the left stick aims the other way up and down in first person.
+- **Hold B for instant text**: holding B shows and skips messages at once.
+- **Faster climbing**: climb ladders and vines faster.
+- **Hold to mash**: hold the button instead of pressing it again and again.
+- **Quick transform**: R2 and Y change between human and wolf, once Midna can do it.
+
+The game's other settings are in `dusklight-starlet/runtime/TwilitRealm/Dusklight/config.json`. Delete the file
 to go back to the defaults.
 
 To lower the GPU load, set `"game.internalResolutionScale": 0.5`. The game then draws 304x224 pixels
