@@ -13,6 +13,8 @@ uses. The Aurora fork is [Producdevity/aurora](https://github.com/Producdevity/a
   `--pgo-generate` or `--pgo-use FILE.profdata` for profile-guided optimization.
 - Package: `platforms/portmaster/package.sh build/NAME OUTPUT_DIR` makes the PortMaster zip. Set
   `PORTMASTER_MV_DIR` or `SDL3_SHIM` as the script describes.
+- Contribute: install [pre-commit](https://pre-commit.com) and run `pre-commit install` once.
+  `pre-commit run --all-files` checks the files this fork adds; upstream files keep their own style.
 - License: the binary contains Starlet and is distributed under GPL-3.0.
   [NOTICE.txt](platforms/portmaster/licenses/NOTICE.txt) lists every component.
 
