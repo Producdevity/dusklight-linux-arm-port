@@ -28,7 +28,7 @@ DEFINE_GRASS_ASSET(l_J_Ohana00_64TEX, u8, 0x800, {
 // from d_grass.inc
 static MtxP get_model_mtx(Mtx modelMtx, Mtx storage);
 static void transform_positions(
-    const batch::LeafTemplate& tpl, const Vec* posArray, const Mtx mtx, Vec* xfPos);
+    const batch::LeafTemplate& tpl, const Vec* posArray, const Mtx mtx, BE(Vec)* xfPos);
 static void split_batch(u32& emitted, u32 vtxCount);
 #else
 #include "assets/l_J_Ohana00_64TEX.h"
@@ -851,16 +851,28 @@ static GXColor hana01_amb_color(int idx, const dKy_tevstr_c* tevstr) {
     return amb;
 }
 
-static void flower_emit(const batch::LeafTemplate& tpl, const Vec* xformedPos, GXColor amb) {
+static void flower_emit(const batch::LeafTemplate& tpl, const BE(Vec)* xformedPos, GXColor amb) {
+    struct Vertex {
+        u8 pos[sizeof(Vec)];
+        u8 nrm;
+        u8 clr;
+        u8 amb[4];
+        u8 tex;
+    };
+    Vertex vertices[batch::LeafTemplate::kMaxVtx];
     for (u32 i = 0; i < tpl.vtxCount; i++) {
         const batch::LeafTemplate::Vtx& v = tpl.vtx[i];
-        const Vec& p = xformedPos[v.pos];
-        GXPosition3f32(p.x, p.y, p.z);
-        GXNormal1x8(v.nrm);
-        GXColor1x8(v.clr);
-        GXColor4u8(amb.r, amb.g, amb.b, amb.a);
-        GXTexCoord1x8(v.tex);
+        Vertex& out = vertices[i];
+        std::memcpy(out.pos, &xformedPos[v.pos], sizeof(out.pos));
+        out.nrm = v.nrm;
+        out.clr = v.clr;
+        out.amb[0] = amb.r;
+        out.amb[1] = amb.g;
+        out.amb[2] = amb.b;
+        out.amb[3] = amb.a;
+        out.tex = v.tex;
     }
+    GXVertexData(vertices, tpl.vtxCount * sizeof(Vertex));
 }
 
 void dFlower_packet_c::draw() {
@@ -897,7 +909,7 @@ void dFlower_packet_c::draw() {
         {GX_VA_TEX0, GX_INDEX8},
         {GX_VA_NULL, GX_NONE},
     };
-    static Vec xfPos[256];
+    static BE(Vec) xfPos[256];
     Mtx identity;
     MTXIdentity(identity);
 
@@ -961,7 +973,7 @@ void dFlower_packet_c::draw() {
                 }
 
                 if (!open) {
-                    GXBegin(GX_TRIANGLES, GX_VTXFMT1, GX_AUTO);
+                    GXBegin(GX_QUADS, GX_VTXFMT1, GX_AUTO);
                     open = true;
                 }
                 split_batch(emitted, tpl.vtxCount);
@@ -1047,7 +1059,7 @@ void dFlower_packet_c::draw() {
                 }
 
                 if (!open) {
-                    GXBegin(GX_TRIANGLES, GX_VTXFMT1, GX_AUTO);
+                    GXBegin(GX_QUADS, GX_VTXFMT1, GX_AUTO);
                     open = true;
                 }
                 split_batch(emitted, tpl.vtxCount);

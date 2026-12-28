@@ -4,6 +4,7 @@
 
 namespace batch {
 
+// A display list's triangles as GX_QUADS.
 struct LeafTemplate {
     static constexpr u32 kMaxVtx = 192;
     static constexpr u32 kMaxPosRefs = 64;
@@ -13,6 +14,8 @@ struct LeafTemplate {
         u8 nrm;
         u8 clr;
         u8 tex;
+
+        bool operator==(const Vtx&) const = default;
     };
     Vtx vtx[kMaxVtx];
     u16 vtxCount = 0;

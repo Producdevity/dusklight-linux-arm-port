@@ -12,6 +12,8 @@
 #include "f_op/f_op_camera_mng.h"
 
 #if TARGET_PC
+#include <dolphin/gx/GXAurora.h>
+
 #include "dusk/dvd_asset.hpp"
 #include "dusk/interp/frame_interpolation.h"
 
@@ -617,17 +619,19 @@ static MtxP get_model_mtx(Mtx modelMtx, Mtx storage) {
 }
 
 static void transform_positions(
-    const batch::LeafTemplate& tpl, const Vec* posArray, const Mtx mtx, Vec* xfPos) {
+    const batch::LeafTemplate& tpl, const Vec* posArray, const Mtx mtx, BE(Vec)* xfPos) {
     for (u32 i = 0; i < tpl.posRefCount; i++) {
         const u8 idx = tpl.posRefs[i];
-        MTXMultVec(mtx, &posArray[idx], &xfPos[idx]);
+        Vec transformed;
+        MTXMultVec(mtx, &posArray[idx], &transformed);
+        xfPos[idx] = transformed;
     }
 }
 
 static void split_batch(u32& emitted, u32 vtxCount) {
     if (emitted + vtxCount > 0xFFFF) {
         GXEnd();
-        GXBegin(GX_TRIANGLES, GX_VTXFMT1, GX_AUTO);
+        GXBegin(GX_QUADS, GX_VTXFMT1, GX_AUTO);
         emitted = 0;
     }
     emitted += vtxCount;
@@ -693,16 +697,27 @@ static GXColor blade_amb_color(const dGrass_data_c* blade, const dKy_tevstr_c* t
     return amb;
 }
 
-static void blade_emit(const batch::LeafTemplate& tpl, const Vec* xformedPos,
+static void blade_emit(const batch::LeafTemplate& tpl, const BE(Vec)* xformedPos,
                              const GXColor* colors, GXColor amb) {
+    struct Vertex {
+        u8 pos[sizeof(Vec)];
+        u8 nrm;
+        u8 clr[4];
+        u8 tex;
+    };
+    Vertex vertices[batch::LeafTemplate::kMaxVtx];
     for (u32 i = 0; i < tpl.vtxCount; i++) {
         const batch::LeafTemplate::Vtx& v = tpl.vtx[i];
-        const Vec& p = xformedPos[v.pos];
-        GXPosition3f32(p.x, p.y, p.z);
-        GXNormal1x8(v.nrm);
-        GXColor4u8(amb.r, amb.g, amb.b, colors[v.clr].a);
-        GXTexCoord1x8(v.tex);
+        Vertex& out = vertices[i];
+        std::memcpy(out.pos, &xformedPos[v.pos], sizeof(out.pos));
+        out.nrm = v.nrm;
+        out.clr[0] = amb.r;
+        out.clr[1] = amb.g;
+        out.clr[2] = amb.b;
+        out.clr[3] = colors[v.clr].a;
+        out.tex = v.tex;
     }
+    GXVertexData(vertices, tpl.vtxCount * sizeof(Vertex));
 }
 
 void dGrass_packet_c::draw() {
@@ -772,7 +787,7 @@ void dGrass_packet_c::draw() {
     }
 #endif
 
-    static Vec xfPos[256];
+    static BE(Vec) xfPos[256];
     Mtx identity;
     PSMTXIdentity(identity);
 
@@ -889,7 +904,7 @@ void dGrass_packet_c::draw() {
                                   GX_DF_CLAMP, GX_AF_SPOT);
                     reg1.a = cut ? 0 : shine;
                     GFSetTevColorS10(GX_TEVREG1, reg1);
-                    GXBegin(GX_TRIANGLES, GX_VTXFMT1, GX_AUTO);
+                    GXBegin(GX_QUADS, GX_VTXFMT1, GX_AUTO);
                     open = true;
                 }
 
