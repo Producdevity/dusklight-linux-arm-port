@@ -11,15 +11,26 @@ profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=)
 bench=OFF
 while [ $# -gt 0 ]; do
     case "$1" in
-        --bench) bench=ON; shift ;;
-        --pgo-generate) profile=(-DDUSK_PROFILE_GENERATE=ON -DDUSK_PROFILE_USE=); shift ;;
+        --bench)
+            bench=ON
+            shift
+            ;;
+        --pgo-generate)
+            profile=(-DDUSK_PROFILE_GENERATE=ON -DDUSK_PROFILE_USE=)
+            shift
+            ;;
         --pgo-use)
-            [ -f "${2:-}" ] || { echo "--pgo-use needs a .profdata file" >&2; exit 2; }
+            [ -f "${2:-}" ] || {
+                echo "--pgo-use needs a .profdata file" >&2
+                exit 2
+            }
             mkdir -p "$(dirname "$0")/../../build"
             # Ninja ignores the profile's content; a new path forces the rebuild.
             profdata=pgo-$(shasum -a 256 "$2" | cut -c1-12).profdata
             cp "$2" "$(dirname "$0")/../../build/$profdata"
-            profile=(-DDUSK_PROFILE_GENERATE=OFF "-DDUSK_PROFILE_USE=/work/REPO/build/$profdata"); shift 2 ;;
+            profile=(-DDUSK_PROFILE_GENERATE=OFF "-DDUSK_PROFILE_USE=/work/REPO/build/$profdata")
+            shift 2
+            ;;
         *) break ;;
     esac
 done
@@ -30,7 +41,7 @@ repo=$(basename "$root")
 parent=$(dirname "$root")
 profile=("${profile[@]//REPO/$repo}")
 
-docker build -q -t "$IMAGE" "$here" >/dev/null
+docker build -q -t "$IMAGE" "$here" > /dev/null
 # Submodule worktrees record absolute host paths, which git describe reads.
 run() {
     docker run --rm -v "$parent:/work" -v "$parent:$parent" -w "/work/$repo" -e CARGO_HOME="/work/$repo/build/cargo-home" \
@@ -61,6 +72,9 @@ run "cmake -S . -B build/$name -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUIL
        -DAURORA_STARLET_BENCH=$bench \
        ${profile[*]} >/dev/null \
      && cmake --build build/$name --target dusklight-ship --parallel ${JOBS:-5}"
-run "readelf -lW build/$name/dusklight.ship | awk '/PHDR/ { exit \$2 != \$3 }'" \
-    || { echo "dusklight.ship: PT_PHDR offset differs from its address" >&2; exit 1; }
+run "readelf -lW build/$name/dusklight.ship | awk '/PHDR/ { exit \$2 != \$3 }'" ||
+    {
+        echo "dusklight.ship: PT_PHDR offset differs from its address" >&2
+        exit 1
+    }
 echo "$root/build/$name/dusklight.ship"

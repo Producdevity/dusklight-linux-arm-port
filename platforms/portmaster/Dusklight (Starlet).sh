@@ -20,7 +20,7 @@ GAMEDIR="/$directory/ports/dusklight-starlet"
 # Disc and saves fall back to the PortMaster Dusklight port.
 PM_GAMEDIR="/$directory/ports/dusklight"
 cd "$GAMEDIR" || exit 1
-cp -f log.txt log.prev.txt 2>/dev/null
+cp -f log.txt log.prev.txt 2> /dev/null
 > "$GAMEDIR/log.txt" && exec > >(tee "$GAMEDIR/log.txt") 2>&1
 echo "Package $(cat VERSION), $DEVICE_NAME ($DEVICE_CPU, ${DEVICE_RAM} GB), $CFW_NAME $CFW_VERSION, kernel $(uname -r)"
 

@@ -40,22 +40,25 @@ struct Toggle {
 std::array<Toggle, 8>& toggles() {
     auto& game = getSettings().game;
     static std::array<Toggle, 8> list{{
-        {"free_camera", "Free camera", "Right stick moves the camera freely; up at rest opens first person",
-            game.freeCamera},
-        {"camera_invert_x", "Invert camera X", "Right stick left/right turns the camera the other way",
-            game.invertCameraXAxis},
+        {"free_camera", "Free camera",
+            "Right stick moves the camera freely; up at rest opens first person", game.freeCamera},
+        {"camera_invert_x", "Invert camera X",
+            "Right stick left/right turns the camera the other way", game.invertCameraXAxis},
         {"camera_invert_y", "Invert camera Y",
             "Right stick up/down moves the camera the other way (with Free camera on)",
             game.invertCameraYAxis},
-        {"aim_invert_y", "Invert aiming Y", "Left stick up/down aims the other way in first-person views",
+        {"aim_invert_y", "Invert aiming Y",
+            "Left stick up/down aims the other way in first-person views",
             game.invertFirstPersonYAxis},
         {"instant_text", "Hold B for instant text", "Holding B shows and skips messages at once",
             game.instantText},
-        {"fast_climbing", "Faster climbing", "Quicker climbing on ladders and vines", game.fastClimbing},
+        {"fast_climbing", "Faster climbing", "Quicker climbing on ladders and vines",
+            game.fastClimbing},
         {"hold_to_mash", "Hold to mash", "Hold the button instead of pressing it again and again",
             game.holdToMash},
         {"quick_transform", "Quick transform",
-            "R2 and Y change between human and wolf, once Midna can do it", game.enableQuickTransform},
+            "R2 and Y change between human and wolf, once Midna can do it",
+            game.enableQuickTransform},
     }};
     return list;
 }

@@ -20,10 +20,16 @@ name=dusklight-starlet
 launcher="Dusklight (Starlet).sh"
 port="$out/$name"
 
-[ -f "$build/dusklight.ship" ] || { echo "missing $build/dusklight.ship; build the dusklight-ship target" >&2; exit 1; }
+[ -f "$build/dusklight.ship" ] || {
+    echo "missing $build/dusklight.ship; build the dusklight-ship target" >&2
+    exit 1
+}
 profile=none
 if grep -q '^DUSK_PROFILE_GENERATE:BOOL=ON' "$build/CMakeCache.txt"; then
-    [ "${PROFILE_TRAINING:-}" = 1 ] || { echo "$build is an instrumented build; set PROFILE_TRAINING=1 to package it for a training run" >&2; exit 1; }
+    [ "${PROFILE_TRAINING:-}" = 1 ] || {
+        echo "$build is an instrumented build; set PROFILE_TRAINING=1 to package it for a training run" >&2
+        exit 1
+    }
     profile=instrumented
 elif grep -q '^DUSK_PROFILE_USE:FILEPATH=.' "$build/CMakeCache.txt"; then
     profile=pgo
@@ -41,7 +47,10 @@ else
     exit 1
 fi
 actual=$(shasum -a 256 "$shim" | cut -d' ' -f1)
-[ "$actual" = "$SHIM_SHA256" ] || { echo "libSDL3.so.0 has SHA-256 $actual, expected $SHIM_SHA256" >&2; exit 1; }
+[ "$actual" = "$SHIM_SHA256" ] || {
+    echo "libSDL3.so.0 has SHA-256 $actual, expected $SHIM_SHA256" >&2
+    exit 1
+}
 
 rm -rf "${port:?}" "${out:?}/$name.zip"
 mkdir -p "$port/$name"
