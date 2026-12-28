@@ -19,7 +19,7 @@ while [ $# -gt 0 ]; do
             # Ninja ignores the profile's content; a new path forces the rebuild.
             profdata=pgo-$(shasum -a 256 "$2" | cut -c1-12).profdata
             cp "$2" "$(dirname "$0")/../../build/$profdata"
-            profile=(-DDUSK_PROFILE_GENERATE=OFF -DDUSK_PROFILE_USE=/work/REPO/build/$profdata); shift 2 ;;
+            profile=(-DDUSK_PROFILE_GENERATE=OFF "-DDUSK_PROFILE_USE=/work/REPO/build/$profdata"); shift 2 ;;
         *) break ;;
     esac
 done
